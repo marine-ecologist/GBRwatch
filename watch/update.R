@@ -66,16 +66,61 @@ todo <- do.call(rbind, lapply(names(have), function(key) {
   d <- season[seq_along(season) >= ncol(have[[key]])]
   if (length(d)) data.frame(key = key, day = d)
 }))
+this_season <- function(key) load(key)[-1]
 gbr_mean <- function() { # reef-average SST for every day, 1985 on, for the "SST over time" chart
   f <- file.path(folder, "gbr_sst.csv")
   h <- read.csv(f)
-  x <- load("sst")[-1]
+  x <- this_season("sst")
   add <- setdiff(names(x), h$date)
   if (!length(add)) return(invisible())
   h <- rbind(h, data.frame(date = add, sst = round(colMeans(x[add], na.rm = TRUE), 3)))
   write.csv(h[order(h$date), ], f, row.names = FALSE, quote = FALSE)
 }
-if (is.null(todo)) { gbr_mean(); cat("Nothing new\n"); quit() }
+alert <- function(hotspot, dhw) # Coral Reef Watch's Bleaching Alert Area levels, 0 (no stress) to 7 (Alert 5)
+  ifelse(hotspot <= 0, 0, ifelse(hotspot < 1, 1, 2 + findInterval(dhw, c(4, 8, 12, 16, 20))))
+yearly_max <- function() { # each reef's highest value in each calendar year, 1985 on
+  days <- lapply(setNames(names(products), names(products)), function(key) as.matrix(this_season(key)))
+  mmm <- read.csv(file.path(folder, "mmm.csv"), colClasses = c(ID = "character"))
+  stopifnot(identical(mmm$ID, ids), identical(colnames(days$sst), colnames(days$dhw)))
+  days$baa <- alert(round(days$sst - mmm$mmm, 2), days$dhw)
+  for (key in names(days)) {
+    f <- file.path(folder, paste0("annual_", key, ".csv"))
+    h <- read.csv(f, check.names = FALSE, colClasses = c(ID = "character"))
+    stopifnot(identical(h$ID, ids))
+    x <- days[[key]]
+    if (!ncol(x)) next
+    year_of <- substr(colnames(x), 1, 4)
+    for (y in unique(year_of)) {
+      new <- do.call(pmax, c(asplit(x[, year_of == y, drop = FALSE], 2), na.rm = TRUE))
+      old <- if (y %in% names(h)) h[[y]] else NA_real_
+      h[[y]] <- round(pmax(as.numeric(old), as.numeric(new), na.rm = TRUE), 2)
+    }
+    write.csv(h, f, row.names = FALSE, quote = FALSE, na = "")
+  }
+}
+enso <- function() { # NOAA's relative Nino-3.4 index: 3-month values since 1950, and the latest week
+  cpc <- function(name) {
+    x <- system2("curl", c("-sSfL", "--retry", "3", "--max-time", "60", paste0("https://www.cpc.ncep.noaa.gov/data/indices/", name)), stdout = TRUE)
+    if (!is.null(attr(x, "status"))) stop("Download failed: ", name)
+    x
+  }
+  r <- read.table(text = cpc("RONI.ascii.txt"), header = TRUE)
+  seasons <- c("DJF", "JFM", "FMA", "MAM", "AMJ", "MJJ", "JJA", "JAS", "ASO", "SON", "OND", "NDJ")
+  w <- tail(read.table(text = cpc("rel_wksst9120.txt"), skip = 4, col.names = c("week", "n12", "n3", "n34", "n4")), 1)
+  day <- as.Date(paste(substr(w$week, 6, 9), match(substr(w$week, 3, 5), toupper(month.abb)), substr(w$week, 1, 2)), "%Y %m %d")
+  stopifnot(nrow(r) >= 900, all(r$SEAS %in% seasons), all(abs(r$ANOM) < 6), !is.na(day), abs(w$n34) < 6)
+  # A season is filed under its middle month, so DJF 2016 is January 2016
+  write.csv(data.frame(month = sprintf("%d-%02d", r$YR, match(r$SEAS, seasons)), roni = r$ANOM),
+            file.path(folder, "enso.csv"), row.names = FALSE, quote = FALSE)
+  write.csv(data.frame(week = day, nino34 = w$n34), file.path(folder, "enso_week.csv"), row.names = FALSE, quote = FALSE)
+}
+summaries <- function() {
+  gbr_mean()
+  yearly_max()
+  # The reef data should still go out when the climate index is unavailable
+  tryCatch(enso(), error = function(e) cat("El Nino index not updated:", conditionMessage(e), "\n"))
+}
+if (is.null(todo)) { summaries(); cat("Nothing new\n"); quit() }
 new <- parallel::mclapply(seq_len(nrow(todo)), function(k) fetch(todo$key[k], todo$day[k]),
                           mc.cores = min(4, nrow(todo)), mc.preschedule = FALSE)
 bad <- vapply(new, inherits, TRUE, "try-error")
@@ -83,7 +128,7 @@ if (any(bad)) stop(new[[which(bad)[1]]])
 gap <- vapply(new, is.null, TRUE)
 last <- if (any(gap)) min(todo$day[gap]) - 1 else max(todo$day) # keep the products on the same days
 keep <- which(todo$day <= last)
-if (!length(keep)) { gbr_mean(); cat("Nothing new\n"); quit() }
+if (!length(keep)) { summaries(); cat("Nothing new\n"); quit() }
 for (key in unique(todo$key[keep])) {
   x <- have[[key]]
   for (k in keep[todo$key[keep] == key]) x[[as.character(todo$day[k])]] <- new[[k]]
@@ -91,5 +136,5 @@ for (key in unique(todo$key[keep])) {
   write.csv(x, tmp, row.names = FALSE, quote = FALSE, na = "")
   file.rename(tmp, file.path(folder, paste0(key, ".csv")))
 }
-gbr_mean()
+summaries()
 cat("Added", length(keep), "product-days, through", as.character(last), "\n")
