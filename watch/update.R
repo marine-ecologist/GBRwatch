@@ -1,0 +1,85 @@
+# Daily update of the dashboard: area-weighted CoralTemp SST, SST anomaly and DHW per reef.
+# Usage: Rscript update.R <data dir>   (needs ncdf4 and the curl command)
+# Fetches every day missing since 1 September, so a missed run repairs itself.
+library(ncdf4)
+folder <- commandArgs(TRUE)[1]
+base <- "https://www.star.nesdis.noaa.gov/pub/sod/mecb/crw/data/5km/v3.1_op/nc/v1.0/daily"
+products <- list(
+  sst = list(var = "analysed_sst", url = "%%Y/coraltemp_v3.1_%%Y%%m%%d.nc", range = c(-2, 45)),
+  ssta = list(var = "sea_surface_temperature_anomaly", url = "%%Y/ct5km_ssta_v3.1_%%Y%%m%%d.nc", range = c(-15, 15)),
+  dhw = list(var = "degree_heating_week", url = "%%Y/ct5km_dhw_v3.1_%%Y%%m%%d.nc", range = c(0, 100)))
+w <- read.csv(file.path(folder, "weights.csv"), colClasses = c(ID = "character"))
+ids <- unique(w$ID)
+
+read_grid <- function(file, p, day) {
+  nc <- nc_open(file)
+  on.exit(nc_close(nc))
+  dims <- nc$var[[p$var]]$dim
+  stopifnot(identical(vapply(dims, function(d) d$name, ""), c("lon", "lat", "time")), dims[[3]]$len == 1)
+  stopifnot(as.Date(as.POSIXct("1981-01-01", tz = "UTC") + dims[[3]]$vals) == day,
+            grepl("^seconds since 1981-01-01", dims[[3]]$units))
+  locate <- function(x, axis) { # SST files run south to north, the others north to south
+    k <- round((x - axis[1]) / median(diff(axis))) + 1
+    stopifnot(all(k >= 1 & k <= length(axis)), all(abs(axis[k] - x) < 1e-3))
+    k
+  }
+  i <- locate(w$lon, dims[[1]]$vals)
+  j <- locate(w$lat, dims[[2]]$vals)
+  z <- ncvar_get(nc, p$var, start = c(min(i), min(j), 1),
+                 count = c(diff(range(i)) + 1, diff(range(j)) + 1, 1), collapse_degen = FALSE)
+  v <- z[cbind(i - min(i) + 1, j - min(j) + 1, 1)]
+  stopifnot(any(is.finite(v)), all(is.na(v) | (v >= p$range[1] & v <= p$range[2])))
+  v
+}
+reef_mean <- function(v) {
+  ok <- is.finite(v)
+  s <- rowsum(cbind(v[ok] * w$m2[ok], w$m2[ok]), w$ID[ok])
+  m <- match(ids, rownames(s))
+  unname(s[m, 1] / s[m, 2])
+}
+fetch <- function(key, day) { # NULL when NOAA has not published the day yet
+  p <- products[[key]]
+  url <- paste0(base, "/", key, "/", format(day, gsub("%%", "%", p$url, fixed = TRUE)))
+  file <- tempfile(fileext = ".nc")
+  on.exit(unlink(file))
+  code <- system2("curl", c("-sSL", "--retry", "3", "--max-time", "180", "-w", "%{http_code}", "-o", shQuote(file), url), stdout = TRUE)
+  if (identical(code, "404") && day >= as.Date(Sys.time(), tz = "UTC") - 5) return(NULL)
+  if (!identical(code, "200")) stop("Download failed: ", url, " ", code)
+  round(reef_mean(read_grid(file, p, day)), 2)
+}
+
+today <- as.Date(Sys.time(), tz = "UTC")
+year <- as.integer(format(today, "%Y")) - (format(today, "%m") < "09")
+season <- seq(as.Date(paste0(year, "-09-01")), today, by = "day")
+load <- function(key) {
+  f <- file.path(folder, paste0(key, ".csv"))
+  if (!file.exists(f)) return(data.frame(ID = ids))
+  x <- read.csv(f, check.names = FALSE, colClasses = c(ID = "character"))
+  stopifnot(identical(x$ID, ids))
+  if (names(x)[2] != as.character(season[1])) x <- data.frame(ID = ids) # new season
+  stopifnot(identical(names(x)[-1], as.character(season[seq_len(ncol(x) - 1)])))
+  x
+}
+have <- lapply(setNames(names(products), names(products)), load)
+# One job per product and missing day, so a product added later is filled in from 1 September
+todo <- do.call(rbind, lapply(names(have), function(key) {
+  d <- season[seq_along(season) >= ncol(have[[key]])]
+  if (length(d)) data.frame(key = key, day = d)
+}))
+if (is.null(todo)) { cat("Nothing new\n"); quit() }
+new <- parallel::mclapply(seq_len(nrow(todo)), function(k) fetch(todo$key[k], todo$day[k]),
+                          mc.cores = min(4, nrow(todo)), mc.preschedule = FALSE)
+bad <- vapply(new, inherits, TRUE, "try-error")
+if (any(bad)) stop(new[[which(bad)[1]]])
+gap <- vapply(new, is.null, TRUE)
+last <- if (any(gap)) min(todo$day[gap]) - 1 else max(todo$day) # keep the products on the same days
+keep <- which(todo$day <= last)
+if (!length(keep)) { cat("Nothing new\n"); quit() }
+for (key in unique(todo$key[keep])) {
+  x <- have[[key]]
+  for (k in keep[todo$key[keep] == key]) x[[as.character(todo$day[k])]] <- new[[k]]
+  tmp <- file.path(folder, paste0(".", key, ".tmp"))
+  write.csv(x, tmp, row.names = FALSE, quote = FALSE, na = "")
+  file.rename(tmp, file.path(folder, paste0(key, ".csv")))
+}
+cat("Added", length(keep), "product-days, through", as.character(last), "\n")
