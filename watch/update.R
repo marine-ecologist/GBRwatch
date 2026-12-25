@@ -66,7 +66,16 @@ todo <- do.call(rbind, lapply(names(have), function(key) {
   d <- season[seq_along(season) >= ncol(have[[key]])]
   if (length(d)) data.frame(key = key, day = d)
 }))
-if (is.null(todo)) { cat("Nothing new\n"); quit() }
+gbr_mean <- function() { # reef-average SST for every day, 1985 on, for the "SST over time" chart
+  f <- file.path(folder, "gbr_sst.csv")
+  h <- read.csv(f)
+  x <- load("sst")[-1]
+  add <- setdiff(names(x), h$date)
+  if (!length(add)) return(invisible())
+  h <- rbind(h, data.frame(date = add, sst = round(colMeans(x[add], na.rm = TRUE), 3)))
+  write.csv(h[order(h$date), ], f, row.names = FALSE, quote = FALSE)
+}
+if (is.null(todo)) { gbr_mean(); cat("Nothing new\n"); quit() }
 new <- parallel::mclapply(seq_len(nrow(todo)), function(k) fetch(todo$key[k], todo$day[k]),
                           mc.cores = min(4, nrow(todo)), mc.preschedule = FALSE)
 bad <- vapply(new, inherits, TRUE, "try-error")
@@ -74,7 +83,7 @@ if (any(bad)) stop(new[[which(bad)[1]]])
 gap <- vapply(new, is.null, TRUE)
 last <- if (any(gap)) min(todo$day[gap]) - 1 else max(todo$day) # keep the products on the same days
 keep <- which(todo$day <= last)
-if (!length(keep)) { cat("Nothing new\n"); quit() }
+if (!length(keep)) { gbr_mean(); cat("Nothing new\n"); quit() }
 for (key in unique(todo$key[keep])) {
   x <- have[[key]]
   for (k in keep[todo$key[keep] == key]) x[[as.character(todo$day[k])]] <- new[[k]]
@@ -82,4 +91,5 @@ for (key in unique(todo$key[keep])) {
   write.csv(x, tmp, row.names = FALSE, quote = FALSE, na = "")
   file.rename(tmp, file.path(folder, paste0(key, ".csv")))
 }
+gbr_mean()
 cat("Added", length(keep), "product-days, through", as.character(last), "\n")
