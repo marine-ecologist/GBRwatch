@@ -117,7 +117,7 @@ a{color:var(--line)}
   <p>Temperature is NOAA Coral Reef Watch CoralTemp v3.1, a night-time sea surface temperature at 5 km, and the SST anomaly and DHW are the matching v3.1 products. Anomaly is the difference from the long-term average for that day of the year. Each reef's value is the area-weighted mean of the 5 km cells it overlaps. Many small reefs share a cell, so neighbours can show the same value.</p>
   <p>The usual summer peak is a reef's long-term average temperature in its hottest month, which NOAA calls the maximum monthly mean. The bleaching threshold is 1 °C above it, and heat stress builds into DHW once the water reaches it. Coral Reef Watch links 4 °C-weeks with a risk of reef-wide bleaching and 8 °C-weeks with a risk of reef-wide bleaching and death of heat-sensitive corals. These are satellite estimates of risk, not observed bleaching.</p>
   <p>HotSpot is how far the water is above the usual summer peak. The bleaching alert area combines it with DHW using Coral Reef Watch's levels, applied to each reef's average, and shows the highest level of the last 7 days. Watch means a HotSpot above 0 °C. The other levels need a HotSpot of at least 1 °C: Warning below 4 °C-weeks, then Alert 1 from 4, Alert 2 from 8, Alert 3 from 12, Alert 4 from 16 and Alert 5 from 20.</p>
-  <p>Reef outlines: Great Barrier Reef and Torres Strait features from eAtlas (AIMS and the Great Barrier Reef Marine Park Authority), merged to one shape per reef ID. They include islands, rocks and banks as well as reefs. Coastline: Great Barrier Reef Marine Park Authority and Natural Earth. Yearly highs run from 1985 to now. El Niño index: NOAA Climate Prediction Center.</p>
+  <p>Reef outlines: Great Barrier Reef and Torres Strait features from eAtlas (AIMS and the Great Barrier Reef Marine Park Authority), merged to one shape per reef ID. They include islands, rocks and banks as well as reefs. Coastline: Great Barrier Reef Marine Park Authority and Natural Earth. Yearly plots run from 1985 to now. Temperature, anomaly and HotSpot are means of every day, with days at or below the usual summer peak counted as a HotSpot of 0. DHW and alert level are the highest of the year. El Niño index: NOAA Climate Prediction Center.</p>
   <h2>Contact</h2>
   <p>Jez Roff, <a href="mailto:cyanobacteria@gmail.com">cyanobacteria@gmail.com</a></p>
 </div></section>
@@ -130,8 +130,8 @@ const sgn=v=>(Math.abs(v)<.05?'0.0':(v>0?'+':'−')+f1(Math.abs(v)));
 const parse=d3.timeParse('%Y-%m-%d'), long=d3.timeFormat('%-d %B %Y'), short=d3.timeFormat('%-d %b %Y');
 const C={bg:css('--bg'),deep:css('--deep'),land:'#1b4250',soft:css('--soft'),ink:css('--ink'),rule:css('--rule'),hot:css('--hot'),line:css('--line')};
 const NA='#5b6f76', KX=Math.cos(17.5*Math.PI/180);
-const TABS=['map','sst','about'], MODES=['sst','ssta','hs','dhw','baa'], FILES=['sst','ssta','dhw','baa'];
-let R=[],land=[],dates=[],T=0,sel=null,tab='map',mode='sst',daily=[],enso=[],week=null,years=[],timer=null,byId=new Map();
+const TABS=['map','sst','about'], MODES=['sst','ssta','hs','dhw','baa'], FILES=['sst','ssta','hs','dhw','baa'];
+let R=[],land=[],dates=[],T=0,sel=null,tab='map',mode='sst',daily=[],enso=[],week=null,years=[],yearDays=0,timer=null,byId=new Map();
 
 // ---- colour ----
 // RdBu with red as hot, trimmed so its darkest ends still show on the dark map
@@ -222,15 +222,18 @@ function series(){const k=metric(),a=sel[k],id='ts',pts=dates.map((d,i)=>[d,a[i]
   if(k!=='baa')f.svg.append('path').attr('d',ln(f.x,f.y)(pts)).attr('fill','none').attr('stroke',paint(f,COL[k],id)).attr('stroke-width',2.5);
   if(a[T]!=null)f.svg.append('circle').attr('cx',f.x(dates[T])).attr('cy',f.y(a[T])).attr('r',5).attr('fill',C.ink).attr('stroke',css('--field')).attr('stroke-width',2);
   tip(id,mx=>{const i=Math.max(0,Math.min(dates.length-1,Math.round(d3.scaleLinear([f.m.l,f.w-f.m.r],[0,dates.length-1])(mx))));return a[i]==null?null:{x:f.x(dates[i]),y:f.y(a[i]),text:short(dates[i])+': '+say(k,a[i])}})}
-function annual(){const k=metric(),a=sel.max[k],ok=a.filter(v=>v!=null);$('annualfig').hidden=!ok.length;if(!ok.length)return;const w=$('annual').clientWidth,avg=d3.mean(a.slice(0,-1).filter(v=>v!=null))??ok[0];
-  // temperature bars start at the reef's average yearly high, so warm years rise in red and cool years fall in blue
-  const base=k==='sst'?avg:0,far=d3.max(ok,v=>Math.abs(v-avg))||1,c=k!=='sst'?COL[k]:v=>anomCol(3*(v-avg)/far);
-  $('cap2').textContent={sst:`Highest temperature each year, against the average high of ${f1(avg)} °C`,ssta:'Highest SST anomaly each year, °C',hs:'Highest HotSpot each year, °C',dhw:'Highest DHW each year, °C-weeks',baa:'Highest alert level each year'}[k];
-  const yd={sst:[Math.min(avg-1,d3.min(ok)-.2),Math.max(avg+1,d3.max(ok)+.2)],ssta:[Math.min(0,d3.min(ok)),Math.max(3,d3.max(ok))],hs:[0,Math.max(2,d3.max(ok))],dhw:[0,Math.max(8,d3.max(ok))],baa:[0,Math.max(4,d3.max(ok))+.3]}[k];
-  const f=frame('annual',[years[0]-.5,years.at(-1)+.5],yd,years.filter(y=>y%10===0||(y%5===0&&w>380)).map(y=>[y,y]),...(k==='baa'?levels(Math.max(4,d3.max(ok))):[])),bw=Math.max(2,(f.w-f.m.l-f.m.r)/years.length-2);
-  if(k==='sst')f.svg.append('line').attr('x1',f.m.l).attr('x2',f.w-f.m.r).attr('y1',f.y(base)).attr('y2',f.y(base)).attr('stroke',C.soft);
+// temperature, anomaly and HotSpot are yearly means, DHW and alert level are yearly highs
+function annual(){const k=metric(),part=yearDays<330&&(k==='sst'||k==='hs'),a=sel.yearly[k].map((v,i)=>part&&i===years.length-1?null:v),ok=a.filter(v=>v!=null); // a few months can't stand for a year's temperature
+  $('annualfig').hidden=!ok.length;if(!ok.length)return;const w=$('annual').clientWidth,avg=d3.mean(a.slice(0,-1).filter(v=>v!=null))??ok[0];
+  // temperature bars start at the reef's average, so warm years rise in red and cool years fall in blue
+  const base=k==='sst'?avg:0,far=d3.max(ok,v=>Math.abs(v-avg))||1,top=d3.max(ok),c={sst:v=>anomCol(3*(v-avg)/far),ssta:v=>anomCol(2*v),hs:v=>hsCol(8*v),dhw:dhwCol,baa:baaCol}[k];
+  $('cap2').textContent={sst:`Mean temperature each year, against the 1985 to ${years.at(-2)} mean of ${f1(avg)} °C`,ssta:'Mean SST anomaly each year, °C',hs:'Mean HotSpot each year, °C',dhw:'Highest DHW each year, °C-weeks',baa:'Highest alert level each year'}[k];
+  const yd={sst:[Math.min(avg-.5,d3.min(ok)-.1),Math.max(avg+.5,top+.1)],ssta:[Math.min(-.5,d3.min(ok)-.05),Math.max(1,top+.05)],hs:[0,Math.max(.2,top)],dhw:[0,Math.max(8,top)],baa:[0,Math.max(4,top)+.3]}[k];
+  const f=frame('annual',[years[0]-.5,years.at(-1)+.5],yd,years.filter(y=>y%10===0||(y%5===0&&w>380)).map(y=>[y,y]),...(k==='baa'?levels(Math.max(4,top)):[36])),bw=Math.max(2,(f.w-f.m.l-f.m.r)/years.length-2);
+  if(k==='sst'||k==='ssta')f.svg.append('line').attr('x1',f.m.l).attr('x2',f.w-f.m.r).attr('y1',f.y(base)).attr('y2',f.y(base)).attr('stroke',C.soft);
   if(k==='baa')bars(f,years,a,bw);else years.forEach((y,i)=>{if(a[i]!=null&&a[i]!==base)f.svg.append('path').attr('d',`M${f.x(y)-bw/2},${f.y(base)}V${f.y(a[i])}h${bw}V${f.y(base)}Z`).attr('fill',c(a[i]))});
-  tip('annual',mx=>{const i=Math.max(0,Math.min(years.length-1,Math.round(f.x.invert(mx)-years[0])));return a[i]==null?null:{x:f.x(years[i]),y:Math.min(f.y(a[i]),f.y(base)),text:years[i]+(i===years.length-1?' so far':'')+': '+say(k,a[i])}})}
+  const text=v=>k==='sst'||k==='hs'?f2(v)+' °C':k==='ssta'?(v<0?'−':'+')+f2(Math.abs(v))+' °C':say(k,v);
+  tip('annual',mx=>{const i=Math.max(0,Math.min(years.length-1,Math.round(f.x.invert(mx)-years[0])));return a[i]==null?null:{x:f.x(years[i]),y:Math.min(f.y(a[i]),f.y(base)),text:years[i]+(yearDays<365&&i===years.length-1?' so far':'')+': '+text(a[i])}})}
 let gm=[];
 // every year of daily reef-average temperature on one January to December axis
 const DEC={1980:'#4a8fc0',1990:'#86b6d6',2000:'#dfe6e8',2010:'#e8bda6',2020:'#e08f6e'}, NOW='#ff2f2f', HOT='#b3232f';
@@ -277,7 +280,7 @@ function choose(r,fly){sel=r;$('hover').hidden=true;if(fly){const k=Math.max(tf.
 const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'), dated=d=>d3.timeFormat('%B ')(d)+ord(d.getDate())+' '+d.getFullYear();
 function panel(){if(!sel)return;$('rname').textContent=`${label(sel)} (${sel.id}, ${Math.abs(sel.lat).toFixed(2)}°S ${sel.lon.toFixed(2)}°E)`;$('rsub').textContent=dated(dates[T]);
   const d=val(sel,'diff'),wk=T<7||sel.dhw[T]==null?null:sel.dhw[T]-sel.dhw[T-7],v=(x,fmt)=>x==null?'No data':fmt(x);
-  const F=[[v(sel.sst[T],x=>f1(x)+'°C'),'temperature'],[v(sel.ssta[T],x=>sgn(x)+'°C'),'anomaly'],[v(sel.hs[T],x=>f1(x)+'°C'),'HotSpot'],[v(sel.dhw[T],x=>f1(x)+' DHW'),'°C-weeks'],[v(sel.baa[T],lvl),'alert area']];
+  const F=[[v(sel.sst[T],x=>f1(x)+'°C'),'temperature'],[v(sel.ssta[T],x=>sgn(x)+'°C'),'anomaly'],[v(sel.dhw[T],x=>f1(x)+' DHW'),'°C-weeks']];
   $('note').textContent=sel.sst[T]==null?'':(metric()==='baa'?ALERT[sel.baa[T]][0]+': '+ALERT[sel.baa[T]][2]+'.':metric()==='dhw'?`DHW changed by ${sgn(wk??0)} in 7 days.`+(sel.rec==null?'':` Highest since 1985: ${f1(sel.rec)} in ${sel.recY}.`):d==null?'':`${f1(Math.abs(d))} °C ${d<0?'below':'above'} this reef's usual summer peak.`);
   $('figs').replaceChildren(...F.map(([v,l])=>{const e=document.createElement('div'),b=document.createElement('b'),p=document.createElement('span');b.textContent=v;p.textContent=l;e.append(b,p);return e}));
   fill($('pop'),sel);series();annual()}
@@ -314,14 +317,14 @@ addEventListener('pointerdown',e=>{if(!e.target.closest('.find'))hide()});
 
 // ---- load ----
 const get=async(f,k)=>{const r=await fetch('data/'+f,{cache:'no-cache'});if(!r.ok)throw Error(f+' '+r.status);return k?r.json():d3.csvParseRows(await r.text())};
-Promise.all([get('reefs.json',1),get('land.json',1),get('sst.csv'),get('ssta.csv'),get('dhw.csv'),Promise.all(FILES.map(k=>get('annual_'+k+'.csv'))),get('gbr_sst.csv'),get('enso.csv'),get('enso_week.csv')]).then(([g,l,s,m,h,a,p,en,wk])=>{
+Promise.all([get('reefs.json',1),get('land.json',1),get('sst.csv'),get('ssta.csv'),get('dhw.csv'),Promise.all(FILES.map(k=>get('annual_'+k+'.csv'))),get('gbr_sst.csv'),get('enso.csv'),get('enso_week.csv'),get('annual_days.csv')]).then(([g,l,s,m,h,a,p,en,wk,yd])=>{yearDays=+yd.at(-1)[1];
   enso=en.slice(1).map(r=>({d:parse(r[0]+'-15'),v:+r[1]}));week={d:parse(wk[1][0]),v:+wk[1][1]};
   if(s[0].join()!==h[0].join()||s[0].join()!==m[0].join())throw Error('The daily files cover different dates');
   dates=s[0].slice(1).map(parse);land=l.map(x=>path([x]));years=a[0][0].slice(1).map(Number);if(a.some(x=>x[0].join()!==a[0][0].join()))throw Error('The yearly files cover different years');
   daily=p.slice(1).map(r=>[parse(r[0]),+r[1]]);
   const n=v=>v===''||v==='NA'||v==null?null:+v,S=new Map(s.map(r=>[r[0],r])),M=new Map(m.map(r=>[r[0],r])),D=new Map(h.map(r=>[r[0],r])),A=a.map(x=>new Map(x.map(r=>[r[0],r])));
-  R=g.map(r=>{const mmm=typeof r.mmm==='number'?r.mmm:null,max=Object.fromEntries(FILES.map((k,i)=>[k,A[i].get(r.id).slice(1).map(n)])),an=max.dhw,sst=S.get(r.id).slice(1).map(n),dhw=D.get(r.id).slice(1).map(n),spot=v=>v==null||mmm==null?null:Math.max(0,+(v-mmm).toFixed(2)),hs=sst.map(spot),one=hs.map((v,i)=>alertOf(v,dhw[i])),baa=one.map((v,i)=>v==null?null:d3.max(one.slice(Math.max(0,i-6),i+1))),[x,y]=px(r.lon,r.lat),b=[1e9,1e9,-1e9,-1e9];for(const q of r.g)for(let i=0;i<q.length;i+=2){const c=px(q[i]/1e4,q[i+1]/1e4);b[0]=Math.min(b[0],c[0]);b[1]=Math.min(b[1],c[1]);b[2]=Math.max(b[2],c[0]);b[3]=Math.max(b[3],c[1])}
-    max.hs=max.sst.map(spot);const i=d3.maxIndex(an);return{...r,mmm,x,y,b,p:path(r.g),sst,ssta:M.get(r.id).slice(1).map(n),dhw,hs,baa,max,rec:i<0?null:an[i],recY:i<0?null:years[i]}});
+  R=g.map(r=>{const mmm=typeof r.mmm==='number'?r.mmm:null,yearly=Object.fromEntries(FILES.map((k,i)=>[k,A[i].get(r.id).slice(1).map(n)])),an=yearly.dhw,sst=S.get(r.id).slice(1).map(n),dhw=D.get(r.id).slice(1).map(n),spot=v=>v==null||mmm==null?null:Math.max(0,+(v-mmm).toFixed(2)),hs=sst.map(spot),one=hs.map((v,i)=>alertOf(v,dhw[i])),baa=one.map((v,i)=>v==null?null:d3.max(one.slice(Math.max(0,i-6),i+1))),[x,y]=px(r.lon,r.lat),b=[1e9,1e9,-1e9,-1e9];for(const q of r.g)for(let i=0;i<q.length;i+=2){const c=px(q[i]/1e4,q[i+1]/1e4);b[0]=Math.min(b[0],c[0]);b[1]=Math.min(b[1],c[1]);b[2]=Math.max(b[2],c[0]);b[3]=Math.max(b[3],c[1])}
+    const i=d3.maxIndex(an);return{...r,mmm,x,y,b,p:path(r.g),sst,ssta:M.get(r.id).slice(1).map(n),dhw,hs,baa,yearly,rec:i<0?null:an[i],recY:i<0?null:years[i]}});
   gm=dates.map((d,t)=>d3.mean(R,r=>r.dhw[t]));
   const all=R.flatMap(r=>r.sst.filter((v,i)=>v!=null&&i%7===0)).sort(d3.ascending),lo=Math.floor(d3.quantileSorted(all,.02)),hi=Math.max(31,Math.ceil(d3.quantileSorted(all,.995)));sstCol.domain([lo,hi]);
   T=dates.length-1;$('day').max=T;sel=d3.greatest(R,r=>r.dhw[T]);

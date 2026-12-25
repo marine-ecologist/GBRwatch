@@ -78,25 +78,42 @@ gbr_mean <- function() { # reef-average SST for every day, 1985 on, for the "SST
 }
 alert <- function(hotspot, dhw) # Coral Reef Watch's Bleaching Alert Area levels, 0 (no stress) to 7 (Alert 5)
   ifelse(hotspot <= 0, 0, ifelse(hotspot < 1, 1, 2 + findInterval(dhw, c(4, 8, 12, 16, 20))))
-yearly_max <- function() { # each reef's highest value in each calendar year, 1985 on
+yearly <- function() { # each calendar year since 1985: mean SST, anomaly and HotSpot, highest DHW and alert level
   days <- lapply(setNames(names(products), names(products)), function(key) as.matrix(this_season(key)))
+  dates <- as.Date(colnames(days$sst))
+  if (!length(dates)) return(invisible())
   mmm <- read.csv(file.path(folder, "mmm.csv"), colClasses = c(ID = "character"))
-  stopifnot(identical(mmm$ID, ids), identical(colnames(days$sst), colnames(days$dhw)))
-  days$baa <- alert(round(days$sst - mmm$mmm, 2), days$dhw)
-  for (key in names(days)) {
-    f <- file.path(folder, paste0("annual_", key, ".csv"))
-    h <- read.csv(f, check.names = FALSE, colClasses = c(ID = "character"))
+  stopifnot(identical(mmm$ID, ids), all(vapply(days, function(x) identical(colnames(x), colnames(days$sst)), TRUE)))
+  above <- round(days$sst - mmm$mmm, 2)
+  days$hs <- pmax(above, 0)
+  days$baa <- alert(above, days$dhw)
+  # annual_days.csv counts the days already in each mean, so each new day is added once
+  count_file <- file.path(folder, "annual_days.csv")
+  n <- read.csv(count_file)
+  tables <- lapply(setNames(names(days), names(days)), function(key) {
+    h <- read.csv(file.path(folder, paste0("annual_", key, ".csv")), check.names = FALSE, colClasses = c(ID = "character"))
     stopifnot(identical(h$ID, ids))
-    x <- days[[key]]
-    if (!ncol(x)) next
-    year_of <- substr(colnames(x), 1, 4)
-    for (y in unique(year_of)) {
-      new <- do.call(pmax, c(asplit(x[, year_of == y, drop = FALSE], 2), na.rm = TRUE))
-      old <- if (y %in% names(h)) h[[y]] else NA_real_
-      h[[y]] <- round(pmax(as.numeric(old), as.numeric(new), na.rm = TRUE), 2)
+    h
+  })
+  for (y in unique(format(dates, "%Y"))) {
+    this <- format(dates, "%Y") == y
+    old_n <- c(n$days[n$year == y], 0)[1]
+    add <- this & dates >= as.Date(paste0(y, "-01-01")) + old_n
+    if (any(add)) stopifnot(min(dates[add]) == as.Date(paste0(y, "-01-01")) + old_n) # no gap in the year
+    for (key in names(days)) {
+      old <- if (y %in% names(tables[[key]])) as.numeric(tables[[key]][[y]]) else NA_real_
+      if (key %in% c("dhw", "baa")) {
+        new <- do.call(pmax, c(asplit(days[[key]][, this, drop = FALSE], 2), na.rm = TRUE))
+        tables[[key]][[y]] <- round(pmax(old, as.numeric(new), na.rm = TRUE), 2)
+      } else if (any(add)) {
+        total <- rowSums(days[[key]][, add, drop = FALSE]) + if (old_n) old * old_n else 0
+        tables[[key]][[y]] <- round(total / (old_n + sum(add)), 4)
+      }
     }
-    write.csv(h, f, row.names = FALSE, quote = FALSE, na = "")
+    n <- rbind(n[n$year != y, ], data.frame(year = as.integer(y), days = old_n + sum(add)))
   }
+  for (key in names(days)) write.csv(tables[[key]], file.path(folder, paste0("annual_", key, ".csv")), row.names = FALSE, quote = FALSE, na = "")
+  write.csv(n[order(n$year), ], count_file, row.names = FALSE, quote = FALSE)
 }
 enso <- function() { # NOAA's relative Nino-3.4 index: 3-month values since 1950, and the latest week
   cpc <- function(name) {
@@ -116,7 +133,7 @@ enso <- function() { # NOAA's relative Nino-3.4 index: 3-month values since 1950
 }
 summaries <- function() {
   gbr_mean()
-  yearly_max()
+  yearly()
   # The reef data should still go out when the climate index is unavailable
   tryCatch(enso(), error = function(e) cat("El Nino index not updated:", conditionMessage(e), "\n"))
 }
