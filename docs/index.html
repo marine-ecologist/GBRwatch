@@ -57,7 +57,7 @@ svg{display:block;width:100%;overflow:visible}svg text{font-size:13px;fill:var(-
 a{color:var(--line)}
 [hidden]{display:none!important}
 @media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.map{height:62vh;min-height:400px}}
-@media(max-width:600px){.tabs button{padding:0 12px}.key .grad,.key .ends{width:150px}.key i,.key span{width:24px}}
+@media(max-width:600px){.seg{display:grid;grid-template-columns:1fr 1fr;width:100%}.tabs button{padding:0 12px}.key .grad,.key .ends{width:150px}.key i,.key span{width:24px}}
 </style>
 </head>
 <body>
@@ -74,7 +74,7 @@ a{color:var(--line)}
   <div class="bar">
     <div class="find"><input type="search" id="q" placeholder="Find a reef by name or ID" aria-label="Find a reef by name or ID" autocomplete="off"><div id="hits" hidden></div></div>
     <div class="seg" id="mode" role="group" aria-label="Colour reefs by">
-      <button id="m-sst" aria-pressed="true">Temp</button><button id="m-ssta" aria-pressed="false">Anom</button><button id="m-dhw" aria-pressed="false">DHW</button><button id="m-baa" aria-pressed="false">Alert</button>
+      <button id="m-sst" aria-pressed="true">Temperature</button><button id="m-ssta" aria-pressed="false">Anomaly</button><button id="m-dhw" aria-pressed="false">Heat Stress</button><button id="m-baa" aria-pressed="false">Bleaching Alert</button>
     </div>
   </div>
   <div class="two">
