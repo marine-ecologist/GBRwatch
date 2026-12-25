@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GBR bleaching watch</title>
-<meta name="claude:search" content="Interactive map dashboard of coral heat stress on the Great Barrier Reef. Click any of 4,610 reefs for its sea surface temperature, anomaly, HotSpot, degree heating weeks and bleaching alert level. Buttons switch the map between the five, a second tab charts daily reef temperature for every year since 1985 and a third explains coral bleaching and charts El Niño since 1950, with a date slider, reef search and line charts. Dark ocean map with reefs coloured by heat. Also a coral bleaching tracker, reef heat map or DHW monitor.">
+<meta name="claude:search" content="Interactive map dashboard of coral heat stress on the Great Barrier Reef. Click any of 4,610 reefs for its sea surface temperature, anomaly, degree heating weeks and bleaching alert level. Buttons switch the map between the four, a second tab charts daily reef temperature for every year since 1985 and a third explains coral bleaching and charts El Niño since 1950, with a date slider, reef search and line charts. Dark ocean map with reefs coloured by heat. Also a coral bleaching tracker, reef heat map or DHW monitor.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#052431;--deep:#031a24;--field:#0b3445;--rule:#1f4c5e;--ink:#eef8f8;--soft:#a9c5cc;--hot:#ff8468;--line:#8fd6e0}
@@ -74,7 +74,7 @@ a{color:var(--line)}
   <div class="bar">
     <div class="find"><input type="search" id="q" placeholder="Find a reef by name or ID" aria-label="Find a reef by name or ID" autocomplete="off"><div id="hits" hidden></div></div>
     <div class="seg" id="mode" role="group" aria-label="Colour reefs by">
-      <button id="m-sst" aria-pressed="true">Temp</button><button id="m-ssta" aria-pressed="false">Anom</button><button id="m-hs" aria-pressed="false">HotSpot</button><button id="m-dhw" aria-pressed="false">DHW</button><button id="m-baa" aria-pressed="false">Alert</button>
+      <button id="m-sst" aria-pressed="true">Temp</button><button id="m-ssta" aria-pressed="false">Anom</button><button id="m-dhw" aria-pressed="false">DHW</button><button id="m-baa" aria-pressed="false">Alert</button>
     </div>
   </div>
   <div class="two">
@@ -116,8 +116,8 @@ a{color:var(--line)}
   <h2>Methods</h2>
   <p>Temperature is NOAA Coral Reef Watch CoralTemp v3.1, a night-time sea surface temperature at 5 km, and the SST anomaly and DHW are the matching v3.1 products. Anomaly is the difference from the long-term average for that day of the year. Each reef's value is the area-weighted mean of the 5 km cells it overlaps. Many small reefs share a cell, so neighbours can show the same value.</p>
   <p>The usual summer peak is a reef's long-term average temperature in its hottest month, which NOAA calls the maximum monthly mean. The bleaching threshold is 1 °C above it, and heat stress builds into DHW once the water reaches it. Coral Reef Watch links 4 °C-weeks with a risk of reef-wide bleaching and 8 °C-weeks with a risk of reef-wide bleaching and death of heat-sensitive corals. These are satellite estimates of risk, not observed bleaching.</p>
-  <p>HotSpot is how far the water is above the usual summer peak. The bleaching alert area combines it with DHW using Coral Reef Watch's levels, applied to each reef's average, and shows the highest level of the last 7 days. Watch means a HotSpot above 0 °C. The other levels need a HotSpot of at least 1 °C: Warning below 4 °C-weeks, then Alert 1 from 4, Alert 2 from 8, Alert 3 from 12, Alert 4 from 16 and Alert 5 from 20.</p>
-  <p>Reef outlines: Great Barrier Reef and Torres Strait features from eAtlas (AIMS and the Great Barrier Reef Marine Park Authority), merged to one shape per reef ID. They include islands, rocks and banks as well as reefs. Coastline: Great Barrier Reef Marine Park Authority and Natural Earth. Yearly plots run from 1985 to now. Temperature, anomaly and HotSpot are means of every day, with days at or below the usual summer peak counted as a HotSpot of 0. DHW and alert level are the highest of the year. El Niño index: NOAA Climate Prediction Center.</p>
+  <p>The bleaching alert area combines how far the water is above the usual summer peak with DHW, using Coral Reef Watch's levels, applied to each reef's average, and shows the highest level of the last 7 days. Watch means above the usual summer peak by less than 1 °C. The other levels need the water to be at least 1 °C above it: Warning below 4 °C-weeks, then Alert 1 from 4, Alert 2 from 8, Alert 3 from 12, Alert 4 from 16 and Alert 5 from 20.</p>
+  <p>Reef outlines: Great Barrier Reef and Torres Strait features from eAtlas (AIMS and the Great Barrier Reef Marine Park Authority), merged to one shape per reef ID. They include islands, rocks and banks as well as reefs. Coastline: Great Barrier Reef Marine Park Authority and Natural Earth. Yearly plots run from 1985 to now. Temperature and anomaly are means of every day. DHW and alert level are the highest of the year. El Niño index: NOAA Climate Prediction Center.</p>
   <h2>Contact</h2>
   <p>Jez Roff, <a href="mailto:cyanobacteria@gmail.com">cyanobacteria@gmail.com</a></p>
 </div></section>
@@ -130,7 +130,7 @@ const sgn=v=>(Math.abs(v)<.05?'0.0':(v>0?'+':'−')+f1(Math.abs(v)));
 const parse=d3.timeParse('%Y-%m-%d'), long=d3.timeFormat('%-d %B %Y'), short=d3.timeFormat('%-d %b %Y');
 const C={bg:css('--bg'),deep:css('--deep'),land:'#1b4250',soft:css('--soft'),ink:css('--ink'),rule:css('--rule'),hot:css('--hot'),line:css('--line')};
 const NA='#5b6f76', KX=Math.cos(17.5*Math.PI/180);
-const TABS=['map','sst','about'], MODES=['sst','ssta','hs','dhw','baa'], FILES=['sst','ssta','hs','dhw','baa'];
+const TABS=['map','sst','about'], MODES=['sst','ssta','dhw','baa'], FILES=MODES; // 'hs' (HotSpot) is hidden for now: add it here, its button and its fill() line to bring it back;
 let R=[],land=[],dates=[],T=0,sel=null,tab='map',mode='sst',daily=[],enso=[],week=null,years=[],yearDays=0,timer=null,byId=new Map();
 
 // ---- colour ----
@@ -170,7 +170,7 @@ function place(el,r){if(!r){el.hidden=true;return}const[x,y]=toScreen(r);if(x<0|
   el.hidden=false;const w=el.offsetWidth,h=el.offsetHeight;let l=x+18,t=y-h-12;if(l+w>W-60)l=x-w-18;if(t<6)t=y+18;
   el.style.left=Math.max(6,Math.min(l,W-w-6))+'px';el.style.top=Math.min(t,H-h-6)+'px'}
 const lvl=v=>v==null?'no data':ALERT[v][0], deg=(v,sign)=>v==null?'no data':(sign?sgn(v):f1(v))+' °C', wks=v=>v==null?'no data':f1(v)+' °C-weeks';
-function fill(el,r){const all={sst:['Temperature',deg(r.sst[T])],ssta:['Anomaly',deg(r.ssta[T],1)],hs:['HotSpot',deg(r.hs[T])],dhw:['DHW',wks(r.dhw[T])],baa:['Alert area:',lvl(r.baa[T])]},k=metric();
+function fill(el,r){const all={sst:['Temperature',deg(r.sst[T])],ssta:['Anomaly',deg(r.ssta[T],1)],dhw:['DHW',wks(r.dhw[T])],baa:['Alert area:',lvl(r.baa[T])]},k=metric();
   const line=(t,x)=>Object.assign(document.createElement(t),{textContent:x});
   el.replaceChildren(line('span',label(r)+' '+r.id),line('b',all[k][1]),...Object.keys(all).filter(o=>o!==k).map(o=>line('div',all[o].join(' '))),line('div',short(dates[T])))}
 const zoom=d3.zoom().scaleExtent([1,60]).on('zoom',e=>{tf=e.transform;$('hover').hidden=true;redraw()});
