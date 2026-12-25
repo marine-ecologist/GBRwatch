@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GBR bleaching watch</title>
-<meta name="claude:search" content="Interactive map dashboard of coral heat stress on the Great Barrier Reef. Click any of 4,610 reefs for its sea surface temperature, anomaly and degree heating weeks. Buttons switch the map between the three, and a second tab charts daily reef temperature for every year since 1985, with a date slider, reef search and line charts. Dark ocean map with reefs coloured by heat. Also a coral bleaching tracker, reef heat map or DHW monitor.">
+<meta name="claude:search" content="Interactive map dashboard of coral heat stress on the Great Barrier Reef. Click any of 4,610 reefs for its sea surface temperature, anomaly and degree heating weeks. Buttons switch the map between the three, a second tab charts daily reef temperature for every year since 1985 and a third is an about page, with a date slider, reef search and line charts. Dark ocean map with reefs coloured by heat. Also a coral bleaching tracker, reef heat map or DHW monitor.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#052431;--deep:#031a24;--field:#0b3445;--rule:#1f4c5e;--ink:#eef8f8;--soft:#a9c5cc;--hot:#ff8468;--line:#8fd6e0}
@@ -53,6 +53,7 @@ svg{display:block;width:100%;overflow:visible}svg text{font-size:13px;fill:var(-
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--deep);border-radius:6px;padding:4px 8px;font-size:13px;width:max-content;max-width:min(300px,90%);z-index:3}
 #years{background:var(--deep);padding-block:24px 36px}#yfig{margin:14px 0 8px}#yplot{touch-action:pan-y}#yplot text{font-size:14px}
 .ykey{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--soft)}.ykey i{display:inline-block;width:24px;height:3px;vertical-align:middle;margin-right:7px}
+#about{background:var(--field);padding-block:28px 40px}#about h2{margin:32px 0 8px}#about h2:first-child{margin-top:0}#about p{color:var(--ink);font-size:17px}
 footer{padding-block:28px 48px;font-size:14px}footer p{margin-bottom:8px}a{color:var(--line)}
 [hidden]{display:none!important}
 @media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.map{height:62vh;min-height:400px}}
@@ -66,6 +67,7 @@ footer{padding-block:28px 48px;font-size:14px}footer p{margin-bottom:8px}a{color
   <div class="tabs" role="tablist" aria-label="View">
     <button role="tab" id="tab-map" aria-controls="view">Reef map</button>
     <button role="tab" id="tab-sst" aria-controls="years">SST over time</button>
+    <button role="tab" id="tab-about" aria-controls="about">About</button>
   </div>
 </header>
 <main id="view" role="tabpanel" aria-labelledby="tab-map"><div class="wrap">
@@ -98,6 +100,14 @@ footer{padding-block:28px 48px;font-size:14px}footer p{margin-bottom:8px}a{color
   <figure id="yfig"><svg id="yplot" height="520"></svg></figure>
   <div class="ykey" id="ykey"></div>
 </div></section>
+<section id="about" role="tabpanel" aria-labelledby="tab-about" hidden><div class="wrap">
+  <h2>Why GBRwatch?</h2>
+  <p>Coral bleaching and mass mortality on the GBR is largely unseen. If a tree falls in the woods and no one hears the sound, did the tree even fall at all?</p>
+  <h2>What causes coral bleaching on the GBR?</h2>
+  <p>A <a href="https://doi.org/10.1088/1748-9326/aec3c1">2026 study</a> finds an El Niño of the size forecast for 2026/27 is about 6.5 times more likely than in the pre-industrial climate (range 3.2–17.8), and about 0.6 °C stronger.</p>
+  <h2>Contact</h2>
+  <p>Jez Roff, <a href="mailto:cyanobacteria@gmail.com">cyanobacteria@gmail.com</a></p>
+</div></section>
 <footer class="wrap">
   <p>Temperature is NOAA Coral Reef Watch CoralTemp v3.1, a night-time sea surface temperature at 5 km, and the SST anomaly and DHW are the matching v3.1 products. Anomaly is the difference from the long-term average for that day of the year. Each reef's value is the area-weighted mean of the 5 km cells it overlaps. Many small reefs share a cell, so neighbours can show the same value.</p>
   <p>The maximum monthly mean (MMM) is a reef's long-term average temperature in its hottest month. Heat stress builds into DHW once the water is 1 °C or more above it. Coral Reef Watch links 4 °C-weeks with a risk of reef-wide bleaching and 8 °C-weeks with a risk of reef-wide bleaching and death of heat-sensitive corals. These are satellite estimates of risk, not observed bleaching.</p>
@@ -112,7 +122,7 @@ const sgn=v=>(Math.abs(v)<.05?'0.0':(v>0?'+':'−')+f1(Math.abs(v)));
 const parse=d3.timeParse('%Y-%m-%d'), long=d3.timeFormat('%-d %B %Y'), short=d3.timeFormat('%-d %b %Y');
 const C={bg:css('--bg'),deep:css('--deep'),land:'#1b4250',soft:css('--soft'),ink:css('--ink'),rule:css('--rule'),hot:css('--hot'),line:css('--line')};
 const NA='#5b6f76', KX=Math.cos(17.5*Math.PI/180);
-const TABS=['map','sst'], MODES=['sst','ssta','dhw'];
+const TABS=['map','sst','about'], MODES=['sst','ssta','dhw'];
 let R=[],land=[],dates=[],T=0,sel=null,tab='map',mode='sst',daily=[],years=[],timer=null,byId=new Map();
 
 // ---- colour ----
@@ -244,10 +254,10 @@ function head(){if(tab==='sst'){yearHead();return}const ok=R.filter(r=>r.dhw[T]!
     $('lede').textContent=`On ${long(dates[T])} reefs averaged ${f1(d3.mean(ok,r=>r.sst[T]))} °C, and ${hot?num(hot)+' were':'none was'} at least 1 °C above their maximum monthly mean. Click a reef for its temperature.`}}
 function time(t){T=t;$('day').value=t;$('day').setAttribute('aria-valuetext',long(dates[t]));$('date').textContent=short(dates[t]);head();panel();redraw()}
 function show(){tab=TABS.find(k=>location.hash==='#'+k)||'map';for(const k of TABS){$('tab-'+k).setAttribute('aria-selected',k===tab);$('tab-'+k).tabIndex=k===tab?0:-1}
-  $('view').hidden=tab!=='map';$('years').hidden=tab!=='sst';stop();if(!R.length)return;if(tab==='sst'){yearHead();yearChart()}else{size();key();time(T)}}
+  $('view').hidden=tab!=='map';$('years').hidden=tab!=='sst';$('about').hidden=tab!=='about';stop();$('lede').hidden=tab==='about';if(tab==='about'){$('title').textContent='About GBRwatch';return}if(!R.length)return;if(tab==='sst'){yearHead();yearChart()}else{size();key();time(T)}}
 const go=k=>{location.hash=k;$('tab-'+k).focus()};
 for(const k of TABS)$('tab-'+k).onclick=()=>go(k);
-document.querySelector('.tabs').onkeydown=e=>{if(/^Arrow(Left|Right)$/.test(e.key))go(TABS[1-TABS.indexOf(tab)])};
+document.querySelector('.tabs').onkeydown=e=>{const d={ArrowLeft:2,ArrowRight:1}[e.key];if(d)go(TABS[(TABS.indexOf(tab)+d)%3])};
 addEventListener('hashchange',show);
 for(const k of MODES)$('m-'+k).onclick=()=>{mode=k;for(const m of MODES)$('m-'+m).setAttribute('aria-pressed',m===k);key();time(T)};
 const stop=()=>{clearInterval(timer);timer=null;$('play').textContent='Play'};
