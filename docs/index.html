@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GBR bleaching watch</title>
-<meta name="claude:search" content="Interactive map dashboard of coral heat stress on the Great Barrier Reef. Click any of 4,610 reefs for its sea surface temperature, anomaly, degree heating weeks and bleaching alert level. Buttons switch the map between the four, a 2026 event tab shows this season's daily values for every reef in 10 regions as a heatmap, a Past events tab charts daily reef temperature for every year since 1985 and an About tab explains coral bleaching and charts El Niño since 1950, with a date slider, every past season since 1985, reef search and line charts. Dark ocean map with reefs coloured by heat. Also a coral bleaching tracker, reef heat map or DHW monitor.">
+<meta name="claude:search" content="Interactive map dashboard of coral heat stress on the Great Barrier Reef. Click any of 4,610 reefs for its sea surface temperature, anomaly, degree heating weeks and bleaching alert level. Buttons switch the map between the four, a 2026 event tab shows this season's daily values for every reef in 10 regions as a heatmap, a Past events tab charts daily reef temperature and yearly highest heat stress since 1985 and an About tab explains coral bleaching and charts El Niño since 1950, with a date slider, every past season since 1985, reef search and line charts. Dark ocean map with reefs coloured by heat. Also a coral bleaching tracker, reef heat map or DHW monitor.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#052431;--deep:#031a24;--field:#0b3445;--rule:#1f4c5e;--ink:#eef8f8;--soft:#a9c5cc;--hot:#ff8468;--line:#8fd6e0}
@@ -52,7 +52,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 figure{margin:0 0 16px;position:relative}figcaption{font-weight:600;font-size:15px;margin-bottom:4px}
 svg{display:block;width:100%;overflow:visible}svg text{font-size:13px;fill:var(--soft)}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--deep);border-radius:6px;padding:4px 8px;font-size:13px;width:max-content;max-width:min(300px,90%);z-index:3}
-#present{background:var(--field);padding-block:24px 36px}#years{background:var(--deep);padding-block:24px 36px}#yfig{margin:14px 0 8px}#yplot{touch-action:pan-y}#yplot text,#dplot text{font-size:14px}.second{margin-top:44px}#dfig{margin:14px 0 0}
+#present{background:var(--field);padding-block:24px 36px}#years{background:var(--deep);padding-block:24px 36px}#yfig{margin:14px 0 8px}#yplot{touch-action:pan-y}#yplot text,#dplot text{font-size:14px}.pick{display:flex;margin-bottom:22px}#dfig{margin:14px 0 0}
 .ykey{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--soft)}.ykey i{display:inline-block;width:24px;height:3px;vertical-align:middle;margin-right:7px}
 #about{background:var(--field);padding-block:28px 40px}#about h2{margin:32px 0 8px}#about h2:first-child{margin-top:0}#about p{color:var(--ink);font-size:17px}#about p+p{margin-top:12px}#efig{max-width:760px;margin:20px 0 0}#about #enote{font-size:14px;color:var(--soft);margin-top:8px}#about .box{background:var(--bg);border-radius:12px;padding:20px 24px;margin-bottom:20px;max-width:820px}#about .box h2{margin:0 -24px 14px;padding:0 24px 12px;max-width:none;border-bottom:1px solid var(--rule)}#about .methods p{font-size:14px}#about sup{font-size:13px;line-height:0;margin-left:1px}#about sup a{text-decoration:none;padding:8px 3px 8px 0}.refs{margin:8px 0 0;padding-left:22px;font-size:15px}.refs li{margin-bottom:8px;overflow-wrap:anywhere}.refs li:focus{outline:2px solid var(--line);outline-offset:4px}
 a{color:var(--line)}
@@ -68,8 +68,8 @@ a{color:var(--line)}
   <p id="lede" role="status">Loading reef outlines and daily satellite data…</p>
   <div class="tabs" role="tablist" aria-label="View">
     <button role="tab" id="tab-present" aria-controls="present">2026 event</button>
-    <button role="tab" id="tab-map" aria-controls="view">GBR Map</button>
     <button role="tab" id="tab-sst" aria-controls="years">Past events</button>
+    <button role="tab" id="tab-map" aria-controls="view">Find a reef</button>
     <button role="tab" id="tab-about" aria-controls="about">About</button>
   </div>
 </header>
@@ -106,11 +106,12 @@ a{color:var(--line)}
   </div>
 </div></section>
 <section id="years" role="tabpanel" aria-labelledby="tab-sst" hidden><div class="wrap">
-  <h2>Daily sea surface temperature, Great Barrier Reef</h2><p>Average of all reefs, °C. Each line is one year, July to June. Point at a line to name it.</p>
+  <div class="pick"><div class="seg" role="group" aria-label="Chart shows"><button id="y-sst">Temperature</button><button id="y-dhw">Heat Stress</button></div></div>
+  <div id="ysst"><h2>Daily sea surface temperature, Great Barrier Reef</h2><p>Average of all reefs, °C. Each line is one year, July to June. Point at a line to name it.</p>
   <figure id="yfig"><svg id="yplot" height="520"></svg></figure>
-  <div class="ykey" id="ykey"></div>
-  <h2 class="second">Highest heat stress each year, Great Barrier Reef</h2><p>The highest DHW reached at any reef each year, °C-weeks. Point at a bar to see which reef.</p>
-  <figure id="dfig"><svg id="dplot" height="360"></svg></figure>
+  <div class="ykey" id="ykey"></div></div>
+  <div id="ydhw" hidden><h2>Highest heat stress each year, Great Barrier Reef</h2><p>The highest DHW reached at any reef each year, °C-weeks. Point at a bar to see which reef.</p>
+  <figure id="dfig"><svg id="dplot" height="440"></svg></figure></div>
 </div></section>
 <section id="about" role="tabpanel" aria-labelledby="tab-about" hidden><div class="wrap">
   <div class="box">
@@ -160,7 +161,7 @@ const sgn=v=>(Math.abs(v)<.05?'0.0':(v>0?'+':'−')+f1(Math.abs(v)));
 const parse=d3.timeParse('%Y-%m-%d'), long=d3.timeFormat('%-d %B %Y'), short=d3.timeFormat('%-d %b %Y');
 const C={bg:css('--bg'),deep:css('--deep'),land:'#1b4250',soft:css('--soft'),ink:css('--ink'),rule:css('--rule'),hot:css('--hot'),line:css('--line')};
 const NA='#5b6f76', KX=Math.cos(17.5*Math.PI/180);
-const TABS=['present','map','sst','about'], MODES=['sst','ssta','dhw','baa'], FILES=MODES; // 'hs' (HotSpot) is hidden for now: add it here, its button and its fill() line to bring it back;
+const TABS=['present','sst','map','about'], MODES=['sst','ssta','dhw','baa'], FILES=MODES; // 'hs' (HotSpot) is hidden for now: add it here, its button and its fill() line to bring it back;
 let R=[],land=[],dates=[],T=0,sel=null,tab='present',mode='dhw',daily=[],now=null,past=null,enso=[],week=null,years=[],yearDays=0,timer=null,byId=new Map();
 
 // ---- colour ----
@@ -307,7 +308,8 @@ function yearChart(){if(!daily.length)return;const w=$('yplot').clientWidth,smal
   svg.onpointerleave=()=>{t.hidden=true;hi.attr('d',null)};
   $('ykey').replaceChildren(...[[span(cur.y),NOW],[rec[0]+' (warmest year)',HOT],...Object.entries(DEC).reverse().map(([d,c])=>[d+'s',c])].map(([l,c])=>{const n=document.createElement('span'),i=document.createElement('i');i.style.background=c;n.append(i,String(l));return n}))}
 // each year's highest DHW at any reef, in the map's DHW colours
-function dhwYears(){const rows=years.map((y,i)=>{const reef=d3.greatest(R,r=>r.yearly.dhw[i]??-1);return{y,reef,v:reef.yearly.dhw[i],mean:d3.mean(R,r=>r.yearly.dhw[i]),i}}),top=d3.max(rows,d=>d.v),w=$('dplot').clientWidth;
+const dhwRows=()=>years.map((y,i)=>{const reef=d3.greatest(R,r=>r.yearly.dhw[i]??-1);return{y,reef,v:reef.yearly.dhw[i],mean:d3.mean(R,r=>r.yearly.dhw[i]),i}});
+function dhwYears(){const rows=dhwRows(),top=d3.max(rows,d=>d.v),w=$('dplot').clientWidth;
   const f=frame('dplot',[years[0]-.5,years.at(-1)+.5],[0,Math.max(4,top*1.05)],years.filter(y=>y%10===0||(y%5===0&&w>380)).map(y=>[y,y]),36,undefined,20),bw=(f.w-f.m.l-f.m.r)/years.length*.8;
   const dash=(x1,x2,y1,y2)=>f.svg.append('line').attr('x1',x1).attr('x2',x2).attr('y1',y1).attr('y2',y2).attr('stroke','#fff').attr('stroke-width',1.5).attr('stroke-dasharray','5 4'),nx=f.x(years.at(-1)),ty=f.y(top);
   dash(f.m.l,f.w-f.m.r,ty,ty);dash(nx,nx,ty,f.h-f.m.b);
@@ -391,7 +393,13 @@ function ensoChart(){if(!enso.length)return;const w=$('eplot').clientWidth,last=
   $('ecap').textContent=`${state(last.v)==='neutral'?'The Pacific is neutral':state(last.v)+' is under way'}: ${s2(last.v)} °C for ${mid(last.d)}`;
   $('enote').textContent=`The latest week, ${long(week.d)}, was ${sgn(week.v)} °C. ${rank?`The strongest 3 months since 1950 were ${mid(top.d)} at ${s2(top.v)} °C.`:'That is the strongest 3 months since 1950.'} Bars are 3-month averages and single weeks swing more. El Niño is +0.5 °C or more and La Niña is −0.5 °C or less. This is NOAA's relative Niño-3.4 index, which subtracts the warming of the wider tropics, so it shows El Niño itself and not the background warming.`;
   tip('eplot',mx=>{const i=Math.max(0,Math.min(enso.length-1,d3.bisector(d=>d.d).center(enso,f.x.invert(mx)))),d=enso[i];return{x:f.x(d.d),y:f.y(Math.max(0,d.v)),text:mid(d.d)+': '+s2(d.v)+' °C'}})}
-function yearHead(){if(!daily.length)return;const [d,v,a]=daily.at(-1),same=daily.filter(x=>x[0].getMonth()===d.getMonth()&&x[0].getDate()===d.getDate()).sort((a,b)=>b[1]-a[1]),k=same.findIndex(x=>x[0]===d)+1;
+// the Past events tab shows one chart at a time, each with its own headline
+let chart='sst';
+function pastEvents(){for(const k of ['sst','dhw']){$('y-'+k).setAttribute('aria-pressed',k===chart);$('y'+k).hidden=k!==chart}if(chart==='dhw')dhwYears();else yearChart()}
+function dhwHead(){const rows=dhwRows(),last=rows.at(-1),order=d3.sort(rows,d=>-d.v),[a,b]=order,part=yearDays<365,at=d=>`${f1(d.v)} °C-weeks at ${/^(Unnamed|Reef$)/.test(label(d.reef))?'reef '+d.reef.id:label(d.reef)}`;
+  $('title').textContent=a===last&&part?`${a.y} already has the highest heat stress since ${years[0]}`:`${a.y} had the highest heat stress since ${years[0]}`;
+  $('lede').textContent=`DHW reached ${at(a)}. The next highest year was ${b.y}, at ${f1(b.v)}.${a===last||b===last||!part?'':` So far in ${last.y} the highest is ${at(last)}.`}`}
+function yearHead(){if(chart==='dhw'){dhwHead();return}if(!daily.length)return;const [d,v,a]=daily.at(-1),same=daily.filter(x=>x[0].getMonth()===d.getMonth()&&x[0].getDate()===d.getDate()).sort((a,b)=>b[1]-a[1]),k=same.findIndex(x=>x[0]===d)+1;
   const day=d3.timeFormat('%-d %B')(d);
   $('title').textContent=k===1?`The warmest ${day} on the reef since ${daily[0][0].getFullYear()}`:`The ${ord(k)} warmest ${day} on the reef since ${daily[0][0].getFullYear()}`;
   $('lede').textContent=`Reefs averaged ${f1(v)} °C on ${long(d)}, ${f1(Math.abs(a))} °C ${a<0?'below':'above'} NOAA's long-term average for that date.${k===1?` The previous record was ${f1(same[1][1])} °C in ${same[1][0].getFullYear()}.`:` The record is ${f1(same[0][1])} °C in ${same[0][0].getFullYear()}.`}`}
@@ -420,9 +428,10 @@ function head(){if(tab==='sst'){yearHead();return}const ok=R.filter(r=>r.dhw[T]!
 function time(t){T=t;$('day').value=t;$('day').setAttribute('aria-valuetext',long(dates[t]));$('date').textContent=short(dates[t]);head();
   if(past)$('title').textContent=$('title').textContent.replace(/\b(are|is|have|has)\b/g,w=>({are:'were',is:'was',have:'had',has:'had'})[w]);panel();redraw()}
 function show(){tab=TABS.find(k=>location.hash==='#'+k)||'present';for(const k of TABS){$('tab-'+k).setAttribute('aria-selected',k===tab);$('tab-'+k).tabIndex=k===tab?0:-1}
-  $('view').hidden=tab!=='map';$('years').hidden=tab!=='sst';$('present').hidden=tab!=='present';$('about').hidden=tab!=='about';stop();$('lede').hidden=tab==='about';if(tab==='about'){$('title').textContent='About GBRwatch';ensoChart();return}if(!R.length)return;if(tab==='present'){presentHead();present()}else if(tab==='sst'){yearHead();yearChart();dhwYears()}else{size();key();time(T)}}
+  $('view').hidden=tab!=='map';$('years').hidden=tab!=='sst';$('present').hidden=tab!=='present';$('about').hidden=tab!=='about';stop();$('lede').hidden=tab==='about';if(tab==='about'){$('title').textContent='About GBRwatch';ensoChart();return}if(!R.length)return;if(tab==='present'){presentHead();present()}else if(tab==='sst'){yearHead();pastEvents()}else{size();key();time(T)}}
 const go=k=>{location.hash=k;$('tab-'+k).focus()};
 for(const k of TABS)$('tab-'+k).onclick=()=>go(k);
+for(const k of ['sst','dhw'])$('y-'+k).onclick=()=>{chart=k;if(R.length){yearHead();pastEvents()}};
 document.querySelector('.tabs').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d)go(TABS[(TABS.indexOf(tab)+d+TABS.length)%TABS.length])};
 addEventListener('hashchange',show);
 for(const a of document.querySelectorAll('[data-ref]'))a.onclick=e=>{e.preventDefault();const r=$('ref'+a.dataset.ref);r.tabIndex=-1;r.focus({preventScroll:true});r.scrollIntoView({block:'center',behavior:motion()?'smooth':'auto'})};
@@ -476,7 +485,7 @@ Promise.all([get('reefs.json',1),get('land.json',1),get('sst.csv'),get('ssta.csv
   byId=new Map(R.map(r=>[r.id,r]));sectors=sectorMeans(sec);
   if(now.history.length&&'DecompressionStream'in window){const y=+s[0][1].slice(0,4);$('season').replaceChildren(new Option(seasonName(y)+' (now)',''),...now.history.toReversed().map(h=>new Option(seasonName(h.y),h.y)));$('seasonbox').hidden=false}
   T=dates.length-1;$('day').max=T;sel=d3.greatest(R,r=>r.dhw[T]);
-  new ResizeObserver(size).observe($('map'));let w0=0;new ResizeObserver(()=>{const w=innerWidth;if(w!==w0){w0=w;if(tab==='map')panel();if(tab==='present')present();if(tab==='sst'){yearChart();dhwYears()}if(tab==='about')ensoChart()}}).observe(document.body);
+  new ResizeObserver(size).observe($('map'));let w0=0;new ResizeObserver(()=>{const w=innerWidth;if(w!==w0){w0=w;if(tab==='map')panel();if(tab==='present')present();if(tab==='sst')pastEvents();if(tab==='about')ensoChart()}}).observe(document.body);
   document.fonts?.ready.then(redraw);size();show()
 }).catch(e=>{$('title').textContent='The reef data did not load';$('lede').textContent='Reload the page to try again. ('+e.message+')'});
 show();
