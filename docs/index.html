@@ -347,7 +347,7 @@ let topic='text',shot=0;
 function photo(i){const n=PHOTOS.length;shot=(i+n)%n;const [f,name,alt]=PHOTOS[shot],two=f=>f.includes('paired'),pair=two(f);
   const img=(f,alt)=>{const e=new Image();e.sizes=pair?'(max-width:600px) 100vw, 50vw':'100vw';e.srcset=`images/${f}-s.webp 960w, images/${f}.webp 2000w`;e.src=`images/${f}.webp`;e.alt=alt;e.draggable=false;return e};
   $('photo').className=pair?'pair':'';$('photo').replaceChildren(...pair?[img(f+'-1','Eyrie Reef before bleaching, December 2023'),img(f+'-2','Eyrie Reef with white bleached corals, March 2024')]:[img(f,alt)]);
-  $('iname').textContent=`${name} (${shot+1} of ${n})`;
+  const group=document.createElement('b');group.textContent=pair?'Before-After Photographs':/aerial/.test(f)?'Drone photographs':'Underwater photographs';$('iname').replaceChildren(group,document.createElement('br'),`${name} (${shot+1} of ${n})`);
   [...$('strip').children].forEach((b,j)=>{b.setAttribute('aria-current',j===shot);if(j===shot)$('strip').scrollTo({left:b.offsetLeft-$('strip').offsetLeft-($('strip').clientWidth-b.offsetWidth)/2,behavior:motion()?'smooth':'auto'})});
   const next=PHOTOS[(shot+1)%n][0];for(const f of two(next)?[next+'-1',next+'-2']:[next])img(f,'')} // fetch the next one early
 const TOPICS=['text','methods','photos'];
