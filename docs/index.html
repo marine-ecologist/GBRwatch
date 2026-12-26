@@ -54,7 +54,7 @@ svg{display:block;width:100%;overflow:visible}svg text{font-size:13px;fill:var(-
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--deep);border-radius:6px;padding:4px 8px;font-size:13px;width:max-content;max-width:min(300px,90%);z-index:3}
 #years{background:var(--deep);padding-block:24px 36px}#yfig{margin:14px 0 8px}#yplot{touch-action:pan-y}#yplot text{font-size:14px}
 .ykey{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--soft)}.ykey i{display:inline-block;width:24px;height:3px;vertical-align:middle;margin-right:7px}
-#about{background:var(--field);padding-block:28px 40px}#about h2{margin:32px 0 8px}#about h2:first-child{margin-top:0}#about p{color:var(--ink);font-size:17px}#about p+p{margin-top:12px}#efig{max-width:760px;margin:20px 0}#about #enote{font-size:14px;color:var(--soft);margin-top:8px}#about .box{background:var(--bg);border-radius:12px;padding:20px 24px;margin:28px 0 20px;max-width:760px}#about .box h2{margin-top:0}#about h3{font-size:17px;font-weight:600;margin:20px 0 4px}
+#about{background:var(--field);padding-block:28px 40px}#about h2{margin:32px 0 8px}#about h2:first-child{margin-top:0}#about p{color:var(--ink);font-size:17px}#about p+p{margin-top:12px}#efig{max-width:760px;margin:20px 0}#about #enote{font-size:14px;color:var(--soft);margin-top:8px}#about .box{background:var(--bg);border-radius:12px;padding:20px 24px;margin-bottom:20px;max-width:820px}#about .box h2{margin-top:0}#about h3{font-size:17px;font-weight:600;margin:20px 0 4px}
 a{color:var(--line)}
 [hidden]{display:none!important}
 @media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.map{height:62vh;min-height:400px}}
@@ -101,29 +101,32 @@ a{color:var(--line)}
   <div class="ykey" id="ykey"></div>
 </div></section>
 <section id="about" role="tabpanel" aria-labelledby="tab-about" hidden><div class="wrap">
-  <h2>Why GBRwatch?</h2>
-  <p>Coral bleaching and mass mortality on the GBR is largely unseen. If a tree falls in the woods and no one hears the sound, did the tree even fall at all?</p>
+  <div class="box">
+    <h2>Why GBRwatch?</h2>
+    <p>Coral bleaching and mass mortality on the GBR is largely unseen. If a tree falls in the woods and no one hears the sound, did the tree even fall at all?</p>
+  </div>
   <div class="box">
     <h2>What causes coral bleaching on the GBR?</h2>
     <p><strong>Climate change. Mass coral bleaching on the GBR is not natural, and it is not driven by El Niño. It is driven by human-caused warming of the ocean.</strong></p>
+    <h3>Why climate change is the cause</h3>
+    <p>Fresh water, cold and other stresses can bleach corals locally, but only marine heatwaves cause mass bleaching. The reef mass bleached in 2016, 2017, 2020, 2022, 2024 and 2025, which leaves <a href="https://www2.gbrmpa.gov.au/sites/default/files/2024-02/Reef%20Authority-Factsheet-coral-bleaching.pdf">too little time to recover</a> in between.</p>
+    <p>Climate models reproduce the warming of the Coral Sea only when they include human influence (<a href="https://doi.org/10.1038/s41586-024-07672-x">Henley et al., 2024</a>). With natural factors alone there is almost no trend. The summers of 2024, 2017 and 2020 were the hottest there in 400 years (<a href="https://doi.org/10.1038/s41586-024-07672-x">Henley et al., 2024</a>).</p>
+    <h3>Where El Niño fits in</h3>
+    <p>El Niño can add heat in some years, as it did in 2016, but it now does so on top of an ocean that people have already warmed. In 2022 the reef mass bleached <a href="https://www.aims.gov.au/research-topics/environmental-issues/coral-bleaching/coral-bleaching-events">during La Niña</a>, which usually brings cooler summers.</p>
+    <figure id="efig"><figcaption id="ecap">El Niño and La Niña since 1950, °C</figcaption><svg id="eplot" height="280"></svg><p id="enote"></p></figure>
+    <p>Climate change is also making strong El Niños worse. A <a href="https://doi.org/10.1088/1748-9326/aec3c1">2026 study</a> finds an El Niño of the size forecast for 2026/27 is about 6.5 times more likely than in the pre-industrial climate (range 3.2–17.8), and about 0.6 °C stronger.</p>
   </div>
-  <h3>What bleaching is</h3>
-  <p>Corals live in partnership with microscopic algae inside their tissue, which <a href="https://aims.gov.au/node/4282">supply more than 90% of their food</a>. When the water stays too hot, corals expel the algae. Their tissue turns transparent and the white skeleton shows through.</p>
-  <p>A bleached coral is still alive, but it is starving. It can recover if the water cools soon enough, and it may die if the heat is extreme or lasts. Reefs usually need <a href="https://www2.gbrmpa.gov.au/sites/default/files/2024-02/Reef%20Authority-Factsheet-coral-bleaching.pdf">10 to 15 years with little disturbance</a> to re-establish.</p>
-  <h3>Why climate change is the cause</h3>
-  <p>Fresh water, cold and other stresses can bleach corals locally, but only marine heatwaves cause mass bleaching. The reef mass bleached in 2016, 2017, 2020, 2022, 2024 and 2025, which leaves too little time to recover in between.</p>
-  <p>Climate models reproduce the warming of the Coral Sea only when they include human influence. With natural factors alone there is almost no trend. The summers of 2024, 2017 and 2020 were <a href="https://doi.org/10.1038/s41586-024-07672-x">the hottest there in 400 years</a>.</p>
-  <h3>Where El Niño fits in</h3>
-  <p>El Niño can add heat in some years, as it did in 2016, but it now does so on top of an ocean that people have already warmed. In 2022 the reef mass bleached <a href="https://www.aims.gov.au/research-topics/environmental-issues/coral-bleaching/coral-bleaching-events">during La Niña</a>, which usually brings cooler summers.</p>
-  <figure id="efig"><figcaption id="ecap">El Niño and La Niña since 1950, °C</figcaption><svg id="eplot" height="280"></svg><p id="enote"></p></figure>
-  <p>Climate change is also making strong El Niños worse. A <a href="https://doi.org/10.1088/1748-9326/aec3c1">2026 study</a> finds an El Niño of the size forecast for 2026/27 is about 6.5 times more likely than in the pre-industrial climate (range 3.2–17.8), and about 0.6 °C stronger.</p>
-  <h2>Methods</h2>
-  <p>Temperature is NOAA Coral Reef Watch CoralTemp v3.1, a night-time sea surface temperature at 5 km, and the SST anomaly and DHW are the matching v3.1 products. Anomaly is the difference from the long-term average for that day of the year. Each reef's value is the area-weighted mean of the 5 km cells it overlaps. Many small reefs share a cell, so neighbours can show the same value.</p>
-  <p>The usual summer peak is a reef's long-term average temperature in its hottest month, which NOAA calls the maximum monthly mean. The bleaching threshold is 1 °C above it, and heat stress builds into DHW once the water reaches it. Coral Reef Watch links 4 °C-weeks with a risk of reef-wide bleaching and 8 °C-weeks with a risk of reef-wide bleaching and death of heat-sensitive corals. These are satellite estimates of risk, not observed bleaching.</p>
-  <p>The bleaching alert area combines how far the water is above the usual summer peak with DHW, using Coral Reef Watch's levels, applied to each reef's average, and shows the highest level of the last 7 days. Watch means above the usual summer peak by less than 1 °C. The other levels need the water to be at least 1 °C above it: Warning below 4 °C-weeks, then Alert 1 from 4, Alert 2 from 8, Alert 3 from 12, Alert 4 from 16 and Alert 5 from 20.</p>
-  <p>Reef outlines: Great Barrier Reef and Torres Strait features from eAtlas (AIMS and the Great Barrier Reef Marine Park Authority), merged to one shape per reef ID. They include islands, rocks and banks as well as reefs. Coastline: Great Barrier Reef Marine Park Authority and Natural Earth. Yearly plots run from 1985 to now. Temperature and anomaly are means of every day. DHW and alert level are the highest of the year. Past seasons run from 1 September to 31 August and start on 25 March 1985, the first day of NOAA's DHW record. Choosing one opens the day when average DHW across the reefs was highest. El Niño index: NOAA Climate Prediction Center.</p>
-  <h2>Contact</h2>
-  <p>Jez Roff, <a href="mailto:cyanobacteria@gmail.com">cyanobacteria@gmail.com</a></p>
+  <div class="box">
+    <h2>Methods</h2>
+    <p>Temperature is NOAA Coral Reef Watch CoralTemp v3.1, a night-time sea surface temperature at 5 km, and the SST anomaly and DHW are the matching v3.1 products. Anomaly is the difference from the long-term average for that day of the year. Each reef's value is the area-weighted mean of the 5 km cells it overlaps. Many small reefs share a cell, so neighbours can show the same value.</p>
+    <p>The usual summer peak is a reef's long-term average temperature in its hottest month, which NOAA calls the maximum monthly mean. The bleaching threshold is 1 °C above it, and heat stress builds into DHW once the water reaches it. Coral Reef Watch links 4 °C-weeks with a risk of reef-wide bleaching and 8 °C-weeks with a risk of reef-wide bleaching and death of heat-sensitive corals. These are satellite estimates of risk, not observed bleaching.</p>
+    <p>The bleaching alert area combines how far the water is above the usual summer peak with DHW, using Coral Reef Watch's levels, applied to each reef's average, and shows the highest level of the last 7 days. Watch means above the usual summer peak by less than 1 °C. The other levels need the water to be at least 1 °C above it: Warning below 4 °C-weeks, then Alert 1 from 4, Alert 2 from 8, Alert 3 from 12, Alert 4 from 16 and Alert 5 from 20.</p>
+    <p>Reef outlines: Great Barrier Reef and Torres Strait features from eAtlas (AIMS and the Great Barrier Reef Marine Park Authority), merged to one shape per reef ID. They include islands, rocks and banks as well as reefs. Coastline: Great Barrier Reef Marine Park Authority and Natural Earth. Yearly plots run from 1985 to now. Temperature and anomaly are means of every day. DHW and alert level are the highest of the year. Past seasons run from 1 September to 31 August and start on 25 March 1985, the first day of NOAA's DHW record. Choosing one opens the day when average DHW across the reefs was highest. El Niño index: NOAA Climate Prediction Center.</p>
+  </div>
+  <div class="box">
+    <h2>Contact</h2>
+    <p>Jez Roff, <a href="mailto:cyanobacteria@gmail.com">cyanobacteria@gmail.com</a></p>
+  </div>
 </div></section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
