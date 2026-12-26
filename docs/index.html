@@ -118,7 +118,7 @@ a{color:var(--line)}
 <section id="about" role="tabpanel" aria-labelledby="tab-about" hidden><div class="wrap">
   <div class="box">
     <h2>Why GBRwatch?</h2>
-    <p>In past mass bleaching events, it's been difficult to track the extent of heat stress on the Great Barrier Reef. GBRwatch aims to make data easier to follow in real time. Because, if a tree falls in a forest and no one is around to hear it, does it make a sound?</p>
+    <p>In past mass bleaching events, it's been difficult to track the extent of heat stress on the Great Barrier Reef. GBRwatch aims to make data easier to follow in real time.</p>
   </div>
   <div class="box">
     <h2>What causes coral bleaching on the GBR?</h2>
@@ -434,7 +434,7 @@ function head(){if(tab==='sst'){yearHead();return}const ok=R.filter(r=>r.dhw[T]!
 function time(t){T=t;$('day').value=t;$('day').setAttribute('aria-valuetext',long(dates[t]));$('date').textContent=short(dates[t]);head();
   if(past)$('title').textContent=$('title').textContent.replace(/\b(are|is|have|has)\b/g,w=>({are:'were',is:'was',have:'had',has:'had'})[w]);panel();redraw()}
 function show(){tab=TABS.find(k=>location.hash==='#'+k)||'present';for(const k of TABS){$('tab-'+k).setAttribute('aria-selected',k===tab);$('tab-'+k).tabIndex=k===tab?0:-1}
-  $('view').hidden=tab!=='map';$('years').hidden=tab!=='sst';$('present').hidden=tab!=='present';$('about').hidden=tab!=='about';stop();$('lede').hidden=tab==='about';if(tab==='about'){$('title').textContent='About GBRwatch';ensoChart();return}if(!R.length)return;if(tab==='present'){presentHead();present()}else if(tab==='sst'){yearHead();pastEvents()}else{size();key();time(T)}}
+  $('view').hidden=tab!=='map';$('years').hidden=tab!=='sst';$('present').hidden=tab!=='present';$('about').hidden=tab!=='about';stop();if(tab==='about'){$('title').textContent='About GBRwatch';$('lede').textContent='If a tree falls in a forest and no one is around to hear it, does it make a sound?';ensoChart();return}if(!R.length)return;if(tab==='present'){presentHead();present()}else if(tab==='sst'){yearHead();pastEvents()}else{size();key();time(T)}}
 const go=k=>{location.hash=k;$('tab-'+k).focus()};
 for(const k of TABS)$('tab-'+k).onclick=()=>go(k);
 for(const k of ['sst','dhw'])$('y-'+k).onclick=()=>{chart=k;if(R.length){yearHead();pastEvents()}};
