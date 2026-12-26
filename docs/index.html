@@ -77,7 +77,7 @@ a{color:var(--line)}
   <div class="bar">
     <div class="find"><input type="search" id="q" placeholder="Find a reef by name or ID" aria-label="Find a reef by name or ID" autocomplete="off"><div id="hits" hidden></div></div>
     <div class="seg" id="mode" role="group" aria-label="Colour reefs by">
-      <button id="m-sst" aria-pressed="false">Temperature</button><button id="m-ssta" aria-pressed="false">Anomaly</button><button id="m-dhw" aria-pressed="true">Heat Stress</button><button id="m-baa" aria-pressed="false">Bleaching Alert</button>
+      <button id="m-baa" aria-pressed="false">Bleaching Alert</button><button id="m-dhw" aria-pressed="true">Heat Stress</button><button id="m-sst" aria-pressed="false">Temperature</button><button id="m-ssta" aria-pressed="false">Anomaly</button>
     </div>
     <div class="season" id="seasonbox" hidden><select id="season" aria-label="Season"></select></div>
   </div>
@@ -102,7 +102,7 @@ a{color:var(--line)}
   <div class="sectors">
     <div class="pcap"><h3 id="mcap"></h3><div class="ykey" id="mkey"></div></div>
     <div class="smap"><canvas id="sc" role="img" aria-label="Map of the Great Barrier Reef with each reef coloured by alert level and the 10 regions outlined"></canvas></div>
-    <div class="pcap hcap"><h3 id="hcap"></h3><div class="seg" role="group" aria-label="Heatmap shows"><button id="p-sst">Temperature</button><button id="p-ssta">Anomaly</button><button id="p-dhw">Heat Stress</button><button id="p-baa">Bleaching Alert</button></div></div>
+    <div class="pcap hcap"><h3 id="hcap"></h3><div class="seg" role="group" aria-label="Heatmap shows"><button id="p-baa">Bleaching Alert</button><button id="p-dhw">Heat Stress</button><button id="p-sst">Temperature</button><button id="p-ssta">Anomaly</button></div></div>
     <figure><svg id="heat" role="img" aria-label="Heatmap of daily values, one row per reef from north to south, grouped by region"></svg><div class="hkey" id="hkey"></div></figure>
   </div>
 </div></section>
@@ -328,7 +328,7 @@ function sectorMap(on){const c=$('sc'),w=c.parentNode.clientWidth,a=px(141.8,-9.
     lines.forEach((v,i)=>{if(big){g.strokeStyle=C.deep;g.lineWidth=4;g.lineJoin='round';g.strokeText(v,x,y+i*22)}g.fillText(v,x,y+i*(big?22:15))})}
   g.globalAlpha=1;return{a,k}}
 // one measure for every reef on every day, in the map's colours: rows run north to south, region by region and by latitude inside each one
-let heat='dhw';
+let heat='baa';
 function present(){const t=now.dates.length-1,n=t+1,dom=[now.dates[0],now.dates[t]],day=long(dom[1]),chip=(l,c)=>{const e=document.createElement('span'),i=document.createElement('i');i.style.background=c;e.append(i,l);return e};
   $('ptext').textContent=`Every reef in the 10 regions from ${long(dom[0])} to ${day}. Point at the heatmap to name a reef, or at either picture to highlight a region in both.`;
   $('mkey').replaceChildren(...ALERT.slice(0,1+Math.max(4,d3.max(R,r=>now.vals.get(r.id).baa[t]))).map(a=>chip(a[0],a[1])));$('mcap').textContent='Alert level on '+day;
