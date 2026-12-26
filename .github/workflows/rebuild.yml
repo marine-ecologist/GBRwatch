@@ -49,7 +49,7 @@ jobs:
           path: parts
       - name: Install Python and R packages
         run: |
-          pip install --quiet numpy h5py requests
+          pip install --quiet numpy pyarrow
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends r-base-core r-cran-ncdf4
       - name: Build the data files and compare them with the live ones
@@ -58,17 +58,20 @@ jobs:
           cat report.md >> "$GITHUB_STEP_SUMMARY"
       - name: Add any newer days and the El Niño index
         run: Rscript watch/update.R docs/data
+      - name: Save each finished season as a Parquet table
+        run: python watch/parquet.py docs/data parquet all
       - uses: actions/upload-artifact@v4
         with:
           name: rebuilt-data
           path: |
             docs/data
+            parquet
             report.md
           retention-days: 14
       - name: Replace the live data
         if: inputs.replace
         run: |
-          git add docs/data
+          git add docs/data parquet
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

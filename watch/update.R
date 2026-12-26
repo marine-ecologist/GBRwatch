@@ -1,4 +1,5 @@
-# Daily update of the dashboard: area-weighted CoralTemp SST, SST anomaly and DHW per reef.
+# Daily update of the dashboard: CoralTemp SST, SST anomaly, DHW, HotSpot and alert level per reef,
+# all from NOAA Coral Reef Watch: area-weighted means, and for alert level the level covering most of the reef.
 # Usage: Rscript update.R <data dir>   (needs ncdf4 and the curl command)
 # Fetches every day missing since 1 September, so a missed run repairs itself.
 library(ncdf4)
@@ -7,7 +8,9 @@ base <- "https://www.star.nesdis.noaa.gov/pub/sod/mecb/crw/data/5km/v3.1_op/nc/v
 products <- list(
   sst = list(var = "analysed_sst", url = "%%Y/coraltemp_v3.1_%%Y%%m%%d.nc", range = c(-2, 45)),
   ssta = list(var = "sea_surface_temperature_anomaly", url = "%%Y/ct5km_ssta_v3.1_%%Y%%m%%d.nc", range = c(-15, 15)),
-  dhw = list(var = "degree_heating_week", url = "%%Y/ct5km_dhw_v3.1_%%Y%%m%%d.nc", range = c(0, 100)))
+  dhw = list(var = "degree_heating_week", url = "%%Y/ct5km_dhw_v3.1_%%Y%%m%%d.nc", range = c(0, 100)),
+  hs = list(var = "hotspot", url = "%%Y/ct5km_hs_v3.1_%%Y%%m%%d.nc", range = c(-15, 15)),
+  baa = list(var = "bleaching_alert_area", url = "%%Y/ct5km_baa5_v3.1_%%Y%%m%%d.nc", range = c(0, 7), dir = "baa5"))
 w <- read.csv(file.path(folder, "weights.csv"), colClasses = c(ID = "character"))
 ids <- unique(w$ID)
 
@@ -37,22 +40,30 @@ reef_mean <- function(v) {
   m <- match(ids, rownames(s))
   unname(s[m, 1] / s[m, 2])
 }
+reef_level <- function(v) { # the alert level covering the largest area of each reef, the higher one in a tie
+  ok <- is.finite(v)
+  area <- round(tapply(w$m2[ok], list(factor(w$ID[ok], ids), factor(v[ok], 0:7)), sum, default = 0))
+  ifelse(rowSums(area) > 0, 8 - max.col(area[, 8:1], "first"), NA)
+}
 fetch <- function(key, day) { # NULL when NOAA has not published the day yet
   p <- products[[key]]
-  url <- paste0(base, "/", key, "/", format(day, gsub("%%", "%", p$url, fixed = TRUE)))
+  url <- paste0(base, "/", if (is.null(p$dir)) key else p$dir, "/", format(day, gsub("%%", "%", p$url, fixed = TRUE)))
   file <- tempfile(fileext = ".nc")
   on.exit(unlink(file))
   code <- system2("curl", c("-sSL", "--retry", "3", "--max-time", "180", "-w", "%{http_code}", "-o", shQuote(file), url), stdout = TRUE)
   if (identical(code, "404") && day >= as.Date(Sys.time(), tz = "UTC") - 5) return(NULL)
   if (!identical(code, "200")) stop("Download failed: ", url, " ", code)
-  round(reef_mean(read_grid(file, p, day)), 2)
+  v <- read_grid(file, p, day)
+  if (key == "baa") return(unname(reef_level(v)))
+  if (key == "hs") v <- pmax(v, 0) # NOAA's grid goes below 0 where the water is cooler than the summer peak; that is no HotSpot
+  round(reef_mean(v), 2)
 }
 
 today <- as.Date(Sys.time(), tz = "UTC")
 year <- as.integer(format(today, "%Y")) - (format(today, "%m") < "09")
 first_day <- function(y) as.Date(paste0(y, "-09-01"))
 archive <- function(y) { # keep a finished season for the dashboard's season menu
-  # SST, anomaly and DHW in turn, each reef by reef as 16-bit day-to-day changes in hundredths,
+  # {year}.bin.gz has SST, anomaly and DHW in turn, {year}-heat.bin.gz HotSpot and alert level, each reef by reef as 16-bit day-to-day changes in hundredths,
   # low bytes then high bytes; -32768 is no data
   pack <- function(key) {
     x <- round(100 * unname(as.matrix(read.csv(file.path(folder, paste0(key, ".csv")), check.names = FALSE)[-1])))
@@ -61,9 +72,12 @@ archive <- function(y) { # keep a finished season for the dashboard's season men
     as.raw(c(d %% 256, d %/% 256))
   }
   path <- file.path(folder, "history")
-  file <- gzfile(file.path(path, paste0(y, ".bin.gz")), "wb", compression = 9)
-  writeBin(unlist(lapply(names(products), pack)), file)
-  close(file)
+  files <- setNames(list(c("sst", "ssta", "dhw"), c("hs", "baa")), paste0(y, c("", "-heat"), ".bin.gz"))
+  for (name in names(files)) {
+    file <- gzfile(file.path(path, name), "wb", compression = 9)
+    writeBin(unlist(lapply(files[[name]], pack)), file)
+    close(file)
+  }
   index <- file.path(path, "index.json")
   entry <- sprintf('{"start": "%s", "days": %d}', first_day(y), as.integer(first_day(y + 1) - first_day(y)))
   old <- grep("start", sub(",$", "", readLines(index)), value = TRUE)
@@ -105,17 +119,11 @@ gbr_mean <- function() { # reef-average SST and anomaly for every day, 1985 on, 
                            ssta = round(colMeans(a[add], na.rm = TRUE), 3)))
   write.csv(h[order(h$date), ], f, row.names = FALSE, quote = FALSE, na = "")
 }
-alert <- function(hotspot, dhw) # Coral Reef Watch's Bleaching Alert Area levels, 0 (no stress) to 7 (Alert 5)
-  ifelse(hotspot <= 0, 0, ifelse(hotspot < 1, 1, 2 + findInterval(dhw, c(4, 8, 12, 16, 20))))
 yearly <- function() { # each calendar year since 1985: mean SST, anomaly and HotSpot, highest DHW and alert level
   days <- lapply(setNames(names(products), names(products)), function(key) as.matrix(this_season(key)))
   dates <- as.Date(colnames(days$sst))
   if (!length(dates)) return(invisible())
-  mmm <- read.csv(file.path(folder, "mmm.csv"), colClasses = c(ID = "character"))
-  stopifnot(identical(mmm$ID, ids), all(vapply(days, function(x) identical(colnames(x), colnames(days$sst)), TRUE)))
-  above <- round(days$sst - mmm$mmm, 2)
-  days$hs <- pmax(above, 0)
-  days$baa <- alert(above, days$dhw)
+  stopifnot(all(vapply(days, function(x) identical(colnames(x), colnames(days$sst)), TRUE)))
   # annual_days.csv counts the days already in each mean, so each new day is added once
   count_file <- file.path(folder, "annual_days.csv")
   n <- read.csv(count_file)

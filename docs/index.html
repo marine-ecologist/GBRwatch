@@ -127,8 +127,8 @@ a{color:var(--line)}
     <h2>Methods</h2>
     <p>Temperature is NOAA Coral Reef Watch <a href="https://coralreefwatch.noaa.gov/product/5km/index_5km_sst.php">CoralTemp v3.1</a>, a night-time sea surface temperature at 5 km, and the <a href="https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php">SST anomaly</a> and <a href="https://coralreefwatch.noaa.gov/product/5km/index_5km_dhw.php">DHW</a> are the matching v3.1 products. Anomaly is the difference from the long-term average for that day of the year. Each reef's value is the area-weighted mean of the 5 km cells it overlaps. Many small reefs share a cell, so neighbours can show the same value.</p>
     <p>The usual summer peak is a reef's long-term average temperature in its hottest month, which NOAA calls the <a href="https://coralreefwatch.noaa.gov/product/5km/methodology.php#clim">maximum monthly mean</a>. The bleaching threshold is 1 °C above it, and heat stress builds into DHW once the water reaches it. Coral Reef Watch links 4 °C-weeks with a risk of reef-wide bleaching and 8 °C-weeks with a risk of reef-wide bleaching and death of heat-sensitive corals. These are satellite estimates of risk, not observed bleaching.</p>
-    <p>The bleaching alert area combines how far the water is above the usual summer peak with DHW, using <a href="https://coralreefwatch.noaa.gov/product/5km/index_5km_baa-max-7d.php">Coral Reef Watch's levels</a>, applied to each reef's average, and shows the highest level of the last 7 days. Watch means above the usual summer peak by less than 1 °C. The other levels need the water to be at least 1 °C above it: Warning below 4 °C-weeks, then Alert 1 from 4, Alert 2 from 8, Alert 3 from 12, Alert 4 from 16 and Alert 5 from 20. The yearly chart of alert level starts at Alert 1, because most summers reach Watch or Warning on some days.</p>
-    <p>Reef outlines: Great Barrier Reef and Torres Strait features from <a href="https://catalogue.eatlas.org.au/geonetwork/srv/api/records/d2396b2c-68d4-4f4b-aab0-52f7bc4a81f5">eAtlas</a> (AIMS and the Great Barrier Reef Marine Park Authority), merged to one shape per reef ID. They include islands, rocks and banks as well as reefs. Coastline: <a href="https://catalogue.eatlas.org.au/geonetwork/srv/api/records/ac8e8e4f-fc0e-4a01-9c3d-f27e4a8fac3c">Great Barrier Reef Marine Park Authority</a> and <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/">Natural Earth</a>. Yearly plots run from 1985 to now. Temperature and anomaly are means of every day. DHW and alert level are the highest of the year. Past seasons run from 1 September to 31 August and start on 25 March 1985, the first day of NOAA's DHW record. Choosing one opens the day when average DHW across the reefs was highest. The regions on the Present tab are the Marine Park Authority's four <a href="https://geohub-gbrmpa.hub.arcgis.com/datasets/a21bbf8fa08346fabf825a849dfaf3b3_59/explore">management areas</a>, and each value is the mean of the reefs inside. A region's alert level is worked out from those means. Inshore reefs just outside the Marine Park count in the nearest region, and Torres Strait is outside all four. El Niño index: <a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni">NOAA Climate Prediction Center</a>.</p>
+    <p>The <a href="https://coralreefwatch.noaa.gov/product/5km/index_5km_baa-max-7d.php">bleaching alert area</a> is NOAA's own daily product, which combines how far the water is above the usual summer peak (NOAA's <a href="https://coralreefwatch.noaa.gov/product/5km/index_5km_hs.php">HotSpot</a>) with DHW. Each reef has the level that covers the largest share of its area, and the map shows the highest level of the last 7 days. Watch means above the usual summer peak by less than 1 °C. The other levels need the water to be at least 1 °C above it: Warning below 4 °C-weeks, then Alert 1 from 4, Alert 2 from 8, Alert 3 from 12, Alert 4 from 16 and Alert 5 from 20. The yearly chart of alert level starts at Alert 1, because most summers reach Watch or Warning on some days.</p>
+    <p>Reef outlines: Great Barrier Reef and Torres Strait features from <a href="https://catalogue.eatlas.org.au/geonetwork/srv/api/records/d2396b2c-68d4-4f4b-aab0-52f7bc4a81f5">eAtlas</a> (AIMS and the Great Barrier Reef Marine Park Authority), merged to one shape per reef ID. They include islands, rocks and banks as well as reefs. Coastline: <a href="https://catalogue.eatlas.org.au/geonetwork/srv/api/records/ac8e8e4f-fc0e-4a01-9c3d-f27e4a8fac3c">Great Barrier Reef Marine Park Authority</a> and <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/">Natural Earth</a>. Yearly plots run from 1985 to now. Temperature and anomaly are means of every day. DHW and alert level are the highest of the year. Past seasons run from 1 September to 31 August and start on 25 March 1985, the first day of NOAA's DHW record. Choosing one opens the day when average DHW across the reefs was highest. The regions on the Present tab are the Marine Park Authority's four <a href="https://geohub-gbrmpa.hub.arcgis.com/datasets/a21bbf8fa08346fabf825a849dfaf3b3_59/explore">management areas</a>, and each value is the mean of the reefs inside. A region's alert level is the one that most of its reefs are at. Inshore reefs just outside the Marine Park count in the nearest region, and Torres Strait is outside all four. El Niño index: <a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni">NOAA Climate Prediction Center</a>.</p>
   </div>
   <div class="box">
     <h2>References</h2>
@@ -167,7 +167,7 @@ const dhwCol=d3.scaleLinear([0,3,6,9,12,15,18,21],['#006f99','#00A6E5','#FFD700'
 const hsCol=d3.scaleLinear([0,.5,1,2,3,4],['#5f8791','#ffe98a','#ffb22e','#ee4b2b','#a30f15','#7a0010']).clamp(true);
 // NOAA's Bleaching Alert Area levels, 0 to 7
 const ALERT=[['No stress','#c8fafa','no heat stress'],['Watch','#fff000','warmer than the usual summer peak'],['Warning','#faaa0a','heat stress is building and bleaching is possible'],['Alert 1','#f00000','risk of reef-wide bleaching'],['Alert 2','#960000','risk of reef-wide bleaching and death of heat-sensitive corals'],['Alert 3','#d13bb0','risk of death across many coral species'],['Alert 4','#9a4be0','risk of severe loss, over half of corals'],['Alert 5','#6a5cff','risk of near complete loss, over 80% of corals']];
-const baaCol=v=>ALERT[Math.max(0,Math.min(7,Math.round(v)))][1], alertOf=(h,d)=>h==null||d==null?null:h<=0?0:h<1?1:d<4?2:d<8?3:d<12?4:d<16?5:d<20?6:7;
+const baaCol=v=>ALERT[Math.max(0,Math.min(7,Math.round(v)))][1];
 const COL={sst:sstCol,ssta:anomCol,hs:hsCol,dhw:dhwCol,baa:baaCol};
 const metric=()=>mode;
 const val=(r,k=metric(),t=T)=>k==='diff'?(r.sst[t]==null||r.mmm==null?null:r.sst[t]-r.mmm):r[k][t];
@@ -298,10 +298,11 @@ function yearChart(){if(!daily.length)return;const w=$('yplot').clientWidth,smal
     t.style.left=Math.max(0,Math.min(f.x(best.q[0])-t.offsetWidth/2,f.w-t.offsetWidth))+'px';t.style.top=svg.getBoundingClientRect().top-$('yfig').getBoundingClientRect().top+f.y(best.q[1])-38+'px'};
   svg.onpointerleave=()=>{t.hidden=true;hi.attr('d',null)};
   $('ykey').replaceChildren(...[[span(cur.y),NOW],[rec[0]+' (warmest year)',HOT],...Object.entries(DEC).reverse().map(([d,c])=>[d+'s',c])].map(([l,c])=>{const n=document.createElement('span'),i=document.createElement('i');i.style.background=c;n.append(i,String(l));return n}))}
-// this season in each of GBRMPA's four management areas: the mean of the reefs in it, whatever season the map is showing
+// this season in each of GBRMPA's four management areas, whatever season the map is showing:
+// the mean of the reefs in it, and the alert level that most of them are at
 let sectors=[];
 function sectorMeans(rows){return rows.filter(s=>s.reefs.length).map(s=>{const v=s.reefs.map(id=>now.vals.get(id)),m=k=>now.dates.map((d,t)=>{const x=d3.mean(v,q=>q[k][t]);return x==null?null:x});
-  return{name:s.name.replace('Management Area','Region'),n:s.reefs.length,edge:path(s.edge),...season({mmm:d3.mean(s.reefs,id=>byId.get(id).mmm)},m('sst'),m('ssta'),m('dhw')),mmm:d3.mean(s.reefs,id=>byId.get(id).mmm)}})}
+  return{name:s.name.replace('Management Area','Region'),n:s.reefs.length,edge:path(s.edge),sst:m('sst'),dhw:m('dhw'),baa:now.dates.map((d,t)=>{const n=d3.rollup(v,q=>q.length,q=>q.baa[t]);n.delete(null);return n.size?d3.greatest(n,([l,c])=>c+l/10)[0]:null}),mmm:d3.mean(s.reefs,id=>byId.get(id).mmm)}})}
 const HEAT='#4cc3ff', WARM='#ff9a5c', areaLabels=[['Far Northern',145.2,-12.3],['Cairns/Cooktown',147.3,-16.1],['Townsville/Whitsunday',149.3,-18.2],['Mackay/Capricorn',151.9,-19.9]];
 function presentHead(){const t=now.dates.length-1,day=long(now.dates[t]),top=d3.greatest(sectors,s=>s.dhw[t]),a=l=>sectors.filter(s=>s.baa[t]>=l).length;
   $('title').textContent=a(3)?`${a(3)} of ${sectors.length} regions ${a(3)===1?'is':'are'} at Alert 1 or higher`:a(2)?`${a(2)} of ${sectors.length} regions ${a(2)===1?'is':'are'} at Bleaching Warning`:`No region is at Bleaching Warning`;
@@ -363,7 +364,7 @@ function panel(){if(!sel)return;const where=document.createElement('small');wher
   $('note').textContent=sel.sst[T]==null?'':(metric()==='baa'?ALERT[sel.baa[T]][0]+': '+ALERT[sel.baa[T]][2]+'.':metric()==='dhw'?`DHW changed by ${sgn(wk??0)} in 7 days.`:d==null?'':`${f1(Math.abs(d))} °C ${d<0?'below':'above'} this reef's usual summer peak.`);
   $('figs').replaceChildren(...F.map(([v,l])=>{const e=document.createElement('div'),b=document.createElement('b'),p=document.createElement('span');b.textContent=v;p.textContent=l;e.append(b,p);return e}));
   fill($('pop'),sel);series();annual()}
-function head(){if(tab==='sst'){yearHead();return}const ok=R.filter(r=>r.dhw[T]!=null),hot=ok.filter(r=>val(r,'diff')>=1).length,h1=ok.filter(r=>r.dhw[T]>=1).length,h4=ok.filter(r=>r.dhw[T]>=4).length,h8=ok.filter(r=>r.dhw[T]>=8).length,n=ok.length,mx=d3.greatest(ok,r=>r.dhw[T]);
+function head(){if(tab==='sst'){yearHead();return}const ok=R.filter(r=>r.dhw[T]!=null),hot=ok.filter(r=>r.hs[T]>=1).length,h1=ok.filter(r=>r.dhw[T]>=1).length,h4=ok.filter(r=>r.dhw[T]>=4).length,h8=ok.filter(r=>r.dhw[T]>=8).length,n=ok.length,mx=d3.greatest(ok,r=>r.dhw[T]);
   if(metric()==='dhw'){$('title').textContent=h4?`${num(h4)} of ${num(n)} reefs have passed 4 DHW`:h1?`${num(h1)} of ${num(n)} reefs have passed 1 DHW, none has reached 4`:'No reef has passed 1 DHW';
     $('lede').textContent=`On ${long(dates[T])} the average reef was at ${f1(gm[T])} °C-weeks and the highest, ${label(mx)} ${mx.id}, at ${f1(mx.dhw[T])}.${h8?' '+num(h8)+' reefs were at 8 or more.':''}`}
   else if(metric()==='ssta'){const w=ok.filter(r=>r.ssta[T]>=1).length,m=d3.mean(ok,r=>r.ssta[T]),x=d3.greatest(ok,r=>r.ssta[T]);
@@ -389,14 +390,15 @@ const stop=()=>{clearInterval(timer);timer=null;$('play').textContent='Play'};
 $('day').oninput=e=>{stop();time(+e.target.value)};
 $('play').onclick=()=>{if(timer){stop();time(T);return}if(T>=dates.length-1)T=0;$('play').textContent='Pause';timer=setInterval(()=>{if(T>=dates.length-1){stop();time(T)}else time(T+1)},110)};
 // ---- seasons ----
-// daily values of one season for a reef, with the HotSpot and 7-day alert level worked out from them
-function season(r,sst,ssta,dhw){const hs=sst.map(v=>v==null||r.mmm==null?null:Math.max(0,+(v-r.mmm).toFixed(2))),one=hs.map((v,i)=>alertOf(v,dhw[i]));
+// daily values of one season for a reef. The alert level becomes the highest of the last 7 days
+function season(sst,ssta,dhw,hs,one){
   return{sst,ssta,dhw,hs,baa:one.map((v,i)=>{if(v==null)return null;for(let j=Math.max(0,i-6);j<i;j++)if(one[j]>v)v=one[j];return v})}}
-// a past season is one gzip file: SST, anomaly and DHW in turn, each reef by reef as 16-bit day-to-day changes in hundredths, low bytes then high bytes
-async function unpack(h){const res=await fetch(`data/history/${h.y}.bin.gz`);if(!res.ok)throw Error(res.status);
-  const b=new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),n=now.order.length,m=h.days,size=n*m;
-  if(b.length!==size*6)throw Error('unexpected size');
-  const read=(k,i)=>{const a=new Array(m),o=k*size*2+i*m;let v=0;for(let t=0;t<m;t++){v=(v+b[o+t]+256*b[o+size+t])<<16>>16;a[t]=v===-32768?null:v/100}return a};
+// a past season is two gzip files: SST, anomaly and DHW in turn, then HotSpot and alert level, each reef by reef as 16-bit day-to-day changes in hundredths, low bytes then high bytes
+async function unpack(h){const open=async f=>{const res=await fetch(`data/history/${h.y}${f}.bin.gz`);if(!res.ok)throw Error(res.status);
+    return new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())};
+  const [a3,a2]=await Promise.all([open(''),open('-heat')]),n=now.order.length,m=h.days,size=n*m;
+  if(a3.length!==size*6||a2.length!==size*4)throw Error('unexpected size');
+  const read=(k,i)=>{const a=new Array(m),b=k<3?a3:a2,o=k%3*size*2+i*m;let v=0;for(let t=0;t<m;t++){v=(v+b[o+t]+256*b[o+size+t])<<16>>16;a[t]=v===-32768?null:v/100}return a};
   return{dates:d3.range(m).map(i=>d3.timeDay.offset(parse(h.start),i)),rows:new Map(now.order.map((id,i)=>[id,i])),read}}
 function use(ds,set,at){dates=ds;for(const r of R)Object.assign(r,set(r));gm=dates.map((d,t)=>d3.mean(R,r=>r.dhw[t]));$('day').max=dates.length-1;time(at())}
 let asked=0;
@@ -404,7 +406,7 @@ async function pickSeason(h){const mine=++asked;stop();
   if(!h){past=null;use(now.dates,r=>now.vals.get(r.id),()=>now.dates.length-1);return}
   $('date').textContent='Loading';
   try{const u=await unpack(h);if(mine!==asked)return;past=h;
-    use(u.dates,r=>season(r,...[0,1,2].map(k=>u.read(k,u.rows.get(r.id)))),()=>d3.maxIndex(gm)); // open on the day of the most heat stress
+    use(u.dates,r=>season(...[0,1,2,3,4].map(k=>u.read(k,u.rows.get(r.id)))),()=>d3.maxIndex(gm)); // open on the day of the most heat stress
   }catch(e){if(mine!==asked)return;$('season').value=past?past.y:'';time(T);$('lede').textContent='That season did not load. Choose it again to retry. ('+e.message+')'}}
 const seasonName=y=>y===1984?'March to August 1985':`${y}–${String(y+1).slice(2)}`;
 $('season').onchange=e=>pickSeason(now.history.find(h=>String(h.y)===e.target.value));
@@ -418,14 +420,14 @@ addEventListener('pointerdown',e=>{if(!e.target.closest('.find'))hide()});
 
 // ---- load ----
 const get=async(f,k)=>{const r=await fetch('data/'+f,{cache:'no-cache'});if(!r.ok)throw Error(f+' '+r.status);return k?r.json():d3.csvParseRows(await r.text())};
-Promise.all([get('reefs.json',1),get('land.json',1),get('sst.csv'),get('ssta.csv'),get('dhw.csv'),Promise.all(FILES.map(k=>get('annual_'+k+'.csv'))),get('gbr_sst.csv'),get('enso.csv'),get('enso_week.csv'),get('annual_days.csv'),get('history/index.json',1).catch(()=>[]),get('sectors.json',1)]).then(([g,l,s,m,h,a,p,en,wk,yd,hist,sec])=>{yearDays=+yd.at(-1)[1];
+Promise.all([get('reefs.json',1),get('land.json',1),get('sst.csv'),get('ssta.csv'),get('dhw.csv'),get('hs.csv'),get('baa.csv'),Promise.all(FILES.map(k=>get('annual_'+k+'.csv'))),get('gbr_sst.csv'),get('enso.csv'),get('enso_week.csv'),get('annual_days.csv'),get('history/index.json',1).catch(()=>[]),get('sectors.json',1)]).then(([g,l,s,m,h,hs,ba,a,p,en,wk,yd,hist,sec])=>{yearDays=+yd.at(-1)[1];
   enso=en.slice(1).map(r=>({d:parse(r[0]+'-15'),v:+r[1]}));week={d:parse(wk[1][0]),v:+wk[1][1]};
-  if(s[0].join()!==h[0].join()||s[0].join()!==m[0].join())throw Error('The daily files cover different dates');
+  if([m,h,hs,ba].some(x=>x[0].join()!==s[0].join()))throw Error('The daily files cover different dates');
   dates=s[0].slice(1).map(parse);land=l.map(x=>path([x]));years=a[0][0].slice(1).map(Number);if(a.some(x=>x[0].join()!==a[0][0].join()))throw Error('The yearly files cover different years');
   daily=p.slice(1).map(r=>[parse(r[0]),+r[1],r[2]&&r[2]!=='NA'?+r[2]:null]);
-  const n=v=>v===''||v==='NA'||v==null?null:+v,S=new Map(s.map(r=>[r[0],r])),M=new Map(m.map(r=>[r[0],r])),D=new Map(h.map(r=>[r[0],r])),A=a.map(x=>new Map(x.map(r=>[r[0],r])));
+  const n=v=>v===''||v==='NA'||v==null?null:+v,S=[s,m,h,hs,ba].map(x=>new Map(x.map(r=>[r[0],r]))),A=a.map(x=>new Map(x.map(r=>[r[0],r])));
   R=g.map(r=>{const mmm=typeof r.mmm==='number'?r.mmm:null,yearly=Object.fromEntries(FILES.map((k,i)=>[k,A[i].get(r.id).slice(1).map(n)])),an=yearly.dhw,[x,y]=px(r.lon,r.lat),b=[1e9,1e9,-1e9,-1e9];for(const q of r.g)for(let i=0;i<q.length;i+=2){const c=px(q[i]/1e4,q[i+1]/1e4);b[0]=Math.min(b[0],c[0]);b[1]=Math.min(b[1],c[1]);b[2]=Math.max(b[2],c[0]);b[3]=Math.max(b[3],c[1])}
-    return{...r,mmm,x,y,b,p:path(r.g),...season({mmm},...[S,M,D].map(k=>k.get(r.id).slice(1).map(n))),yearly}});
+    return{...r,mmm,x,y,b,p:path(r.g),...season(...S.map(k=>k.get(r.id).slice(1).map(n))),yearly}});
   gm=dates.map((d,t)=>d3.mean(R,r=>r.dhw[t]));
   const all=R.flatMap(r=>r.sst.filter((v,i)=>v!=null&&i%7===0)).sort(d3.ascending),lo=Math.floor(d3.quantileSorted(all,.02)),hi=Math.max(31,Math.ceil(d3.quantileSorted(all,.995)));sstCol.domain([lo,hi]);
   now={dates,order:s.slice(1).map(r=>r[0]),vals:new Map(R.map(({id,sst,ssta,dhw,hs,baa})=>[id,{sst,ssta,dhw,hs,baa}])),history:hist.map(h=>({...h,y:+h.start.slice(0,4)-(h.start.slice(5,7)<'09')})).filter(h=>h.start!==s[0][1])};
