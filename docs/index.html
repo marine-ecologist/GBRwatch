@@ -41,8 +41,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .pop{position:absolute;pointer-events:none;background:var(--ink);color:var(--deep);border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.35;max-width:230px;box-shadow:0 4px 18px #0008}
 .pop b{display:block;font-size:26px;line-height:1.1}
 .key{position:absolute;left:12px;bottom:12px;background:#031a24d9;border-radius:8px;padding:8px 10px;font-size:13px}
-.key div{display:flex;margin-top:4px}.key i{width:30px;height:10px;display:block}.key span{width:30px;font-size:13px;color:var(--soft)}
-#rname{font-size:20px}.key .levels{display:grid;grid-template-columns:auto auto;gap:3px 14px}.key .levels span{width:auto;display:flex;align-items:center;gap:6px}.key .levels i{width:14px;height:14px;border-radius:3px}.key .grad{width:210px;height:10px;border-radius:2px}.key .ends{justify-content:space-between;width:210px}.key .ends span{width:auto}
+.key{white-space:pre-line}.key div{display:flex;margin-top:4px}.key i{width:30px;height:10px;display:block}.key span{width:30px;font-size:13px;color:var(--soft)}
+#rname{font-size:20px}.key .levels{display:grid;gap:3px}.key .levels span{width:auto;display:flex;align-items:center;gap:6px}.key .levels i{width:14px;height:14px;border-radius:3px}.key .grad{width:210px;height:10px;border-radius:2px}.key .ends{justify-content:space-between;width:210px}.key .ends span{width:auto}
 .time{display:flex;align-items:center;gap:14px;margin-top:12px}
 .time button{height:44px;min-width:76px;border:1px solid var(--rule);background:var(--bg);border-radius:8px}
 .time input{flex:1;height:44px;accent-color:var(--ink)}
@@ -203,7 +203,7 @@ function size(){if(tab!=='map')return;W=$('map').clientWidth;H=$('map').clientHe
   const a=px(141,-8.8),b=px(153.1,-24.7),k=Math.min((W-20)/(b[0]-a[0]),(H-20)/(b[1]-a[1]));base={k,x:(W-(b[0]+a[0])*k)/2,y:(H-(b[1]+a[1])*k)/2};
   zoom.translateExtent([[0,0],[W,H]]).extent([[0,0],[W,H]]);redraw()}
 function key(){const k=metric(),e=$('key');e.replaceChildren();const add=(t,c,txt)=>{const n=document.createElement(t);if(c)n.className=c;if(txt!=null)n.textContent=txt;return n};
-  e.append({sst:'Sea surface temperature, °C',ssta:'SST anomaly, °C',hs:'HotSpot, °C above usual summer peak',dhw:'Reef average DHW, °C-weeks',baa:'Bleaching alert area, 7-day highest'}[k]);
+  e.append({sst:'Sea surface temperature, °C',ssta:'SST anomaly, °C',hs:'HotSpot, °C above usual summer peak',dhw:'Reef average DHW, °C-weeks',baa:'Bleaching alert area,\n7-day highest'}[k]);
   if(k==='baa'){const l=add('div','levels');for(const [t,c] of ALERT){const n=add('span','',t),i=add('i');i.style.background=c;n.prepend(i);l.append(n)}e.append(l);return}
   const c=COL[k],[lo,hi]=d3.extent(c.domain()),g=add('div','grad'),b=add('div','ends');
   g.style.background='linear-gradient(90deg,'+d3.range(0,1.001,1/21).map(t=>c(lo+(hi-lo)*t))+')';
