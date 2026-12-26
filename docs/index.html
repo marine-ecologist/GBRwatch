@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GBR bleaching watch</title>
-<meta name="claude:search" content="Interactive map dashboard of coral heat stress on the Great Barrier Reef. Click any of 4,610 reefs for its sea surface temperature, anomaly, degree heating weeks and bleaching alert level. Buttons switch the map between the four, a 2026 event tab shows this season's daily values for every reef in 10 regions as a heatmap, a Past events tab charts daily reef temperature and yearly highest heat stress since 1985 and an About tab explains coral bleaching and charts El Niño since 1950, with a date slider, every past season since 1985, reef search and line charts. Dark ocean map with reefs coloured by heat. Also a coral bleaching tracker, reef heat map or DHW monitor.">
+<meta name="claude:search" content="Interactive map dashboard of coral heat stress on the Great Barrier Reef. Click any of 4,610 reefs for its sea surface temperature, anomaly, degree heating weeks and bleaching alert level. Buttons switch the map between the four, a 2026 event tab shows this season's daily values for every reef in 10 regions as a heatmap, a Past events tab charts daily reef temperature and yearly highest heat stress since 1985 an Imagery tab shows underwater, drone and before-and-after photographs of the 2024 bleaching and an About tab explains coral bleaching and charts El Niño since 1950, with a date slider, every past season since 1985, reef search and line charts. Dark ocean map with reefs coloured by heat. Also a coral bleaching tracker, reef heat map or DHW monitor.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#052431;--deep:#031a24;--field:#0b3445;--rule:#1f4c5e;--ink:#eef8f8;--soft:#a9c5cc;--hot:#ff8468;--line:#8fd6e0}
@@ -55,12 +55,17 @@ svg{display:block;width:100%;overflow:visible}svg text{font-size:13px;fill:var(-
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--deep);border-radius:6px;padding:4px 8px;font-size:13px;width:max-content;max-width:min(300px,90%);z-index:3}
 #present{background:var(--field);padding-block:24px 36px}#years{background:var(--deep);padding-block:24px 36px}#yfig{margin:14px 0 8px}figure svg{touch-action:pan-y}#yplot text,#dplot text{font-size:14px}.pick{display:flex;margin-bottom:22px}#dfig{margin:14px 0 0}
 .ykey{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--soft)}.ykey i{display:inline-block;width:24px;height:3px;vertical-align:middle;margin-right:7px}
+#imagery{background:var(--deep);padding-block:24px 36px}#stage{position:relative;height:min(68vh,720px);min-height:380px}#photo{height:100%;display:flex;gap:6px;justify-content:center}#photo img{min-width:0;max-width:100%;height:100%;object-fit:contain}#photo.pair img{flex:1}#photo.pair img:first-child{object-position:right}#photo.pair img:last-child{object-position:left}
+.nav{position:absolute;top:50%;translate:0 -50%;width:48px;height:48px;border-radius:50%;border:1px solid #ffffff59;background:#031a24b3;color:#fff;font-size:28px;line-height:1;padding:0 0 4px}#prev{left:12px}#next{right:12px}
+#iname{margin:12px auto;max-width:none;text-align:center;font-size:15px}#strip{display:flex;gap:8px;overflow-x:auto;padding:4px;justify-content:safe center}#strip button{flex:none;padding:0;border:0;border-radius:6px;overflow:hidden;opacity:.55;background:none;line-height:0}#strip img{width:88px;height:66px}#strip [aria-current=true]{opacity:1;outline:2px solid #fff;outline-offset:1px}
 #about{background:var(--field);padding-block:28px 40px}#about h2{margin:32px 0 8px}#about h2:first-child{margin-top:0}#about p{color:var(--ink);font-size:17px}#about p+p{margin-top:12px}#efig{max-width:760px;margin:20px 0 0}#about #enote{font-size:14px;color:var(--soft);margin-top:8px}#about .box{background:var(--bg);border-radius:12px;padding:20px 24px;margin-bottom:20px;max-width:820px}#about .box h2{margin:0 -24px 14px;padding:0 24px 12px;max-width:none;border-bottom:1px solid var(--rule)}#about .methods p{font-size:14px}#about sup{font-size:13px;line-height:0;margin-left:1px}#about sup a{text-decoration:none;padding:8px 3px 8px 0}.refs{margin:8px 0 0;padding-left:22px;font-size:15px}.refs li{margin-bottom:8px;overflow-wrap:anywhere}.refs li:focus{outline:2px solid var(--line);outline-offset:4px}
 a{color:var(--line)}
 [hidden]{display:none!important}
 .sectors{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);grid-template-rows:auto auto;grid-auto-flow:column;gap:10px 28px;align-items:start}.sectors figure{margin:0}.pcap{align-self:end}.pcap h3{margin:0 0 6px;font-size:18px;font-weight:600}.pcap .ykey{gap:3px 14px;font-size:13px}.pcap .ykey i{height:12px;width:12px;border-radius:3px}#mvar{margin:8px auto 0;max-width:none;text-align:center;font-size:calc(18px*.6);color:var(--ink)}#mkey{min-height:33px;align-items:end}#mkey .grad{height:10px;width:min(100%,280px);border-radius:2px}#mkey .ends{display:flex;justify-content:space-between;width:min(100%,280px);font-size:13px;color:var(--soft)}.hcap{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:flex-end;margin-right:46px}.hcap .seg button{min-height:40px;padding:0 12px;font-size:15px}#heat{touch-action:pan-y}.smap{background:var(--deep);border-radius:10px;overflow:hidden}.smap canvas{position:static;height:auto;touch-action:auto;cursor:default}
 @media(max-width:820px){.sectors{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row}.smap{max-width:420px;margin-bottom:16px}.sectors .hcap{order:-1;margin:0 0 8px;justify-content:flex-start}.two{grid-template-columns:minmax(0,1fr)}.map{height:62vh;min-height:400px}}
-@media(max-width:600px){header{min-height:238px}}@media(max-width:480px){.wide{display:none}header{min-height:269px}}@media(max-width:380px){header{min-height:293px}}
+@media(max-width:600px){header{min-height:238px}}@media(max-width:520px){.wide{display:none}}@media(max-width:480px){header{min-height:269px}}@media(max-width:380px){header{min-height:293px}}
+@media(max-width:600px){#imagery .seg{grid-template-columns:1fr}#stage{height:auto;min-height:0;aspect-ratio:4/3}#stage:has(.pair){aspect-ratio:2/3}#photo.pair{flex-direction:column;align-items:center;gap:4px}#photo.pair img{width:100%;height:0;object-position:center!important}.nav{width:42px;height:42px}#stage:has(.pair) .nav{top:75%}}
+@media(max-width:480px){header .tabs{gap:0;justify-content:space-between}header .tabs button{padding:0 6px;font-size:13.5px}}@media(max-width:400px){header .tabs{margin-inline:-8px}header .tabs button{padding:0 6px;font-size:13px}}@media(max-width:370px){header .tabs button{padding:0 4px;font-size:12.5px}}
 @media(max-width:600px){.pop div{display:none}.season{width:100%}.season select{flex:1}.seg{display:grid;grid-template-columns:1fr 1fr;width:100%}.tabs{gap:2px}.tabs button{padding:0 9px;font-size:15px;white-space:nowrap}.key .grad,.key .ends{width:150px}.key i,.key span{width:24px}}
 </style>
 </head>
@@ -72,6 +77,7 @@ a{color:var(--line)}
     <button role="tab" id="tab-present" aria-controls="present">2026 event</button>
     <button role="tab" id="tab-sst" aria-controls="years">Past events</button>
     <button role="tab" id="tab-map" aria-controls="view">Find a reef</button>
+    <button role="tab" id="tab-imagery" aria-controls="imagery">Imagery</button>
     <button role="tab" id="tab-about" aria-controls="about">About<span class="wide"> GBRwatch</span></button>
   </div>
 </header>
@@ -114,6 +120,12 @@ a{color:var(--line)}
   <div class="ykey" id="ykey"></div></div>
   <div id="ydhw" hidden><h2>Highest heat stress each year, Great Barrier Reef</h2><p>The highest DHW reached at any reef each year, °C-weeks. Point at or tap a bar to see which reef.</p>
   <figure id="dfig"><svg id="dplot" height="440"></svg></figure></div>
+</div></section>
+<section id="imagery" role="tabpanel" aria-labelledby="tab-imagery" hidden><div class="wrap">
+  <div class="pick"><div class="seg" role="group" aria-label="Photographs shown"><button id="i-under">Underwater photographs</button><button id="i-drone">Drone photographs</button><button id="i-pair">Before-After</button></div></div>
+  <div id="stage" tabindex="0" role="group" aria-roledescription="gallery" aria-label="Photograph gallery. Use the left and right arrow keys."><div id="photo"></div><button class="nav" id="prev" aria-label="Previous photograph">‹</button><button class="nav" id="next" aria-label="Next photograph">›</button></div>
+  <p id="iname" aria-live="polite"></p>
+  <div id="strip"></div>
 </div></section>
 <section id="about" role="tabpanel" aria-labelledby="tab-about" hidden><div class="wrap">
   <div class="box">
@@ -163,7 +175,7 @@ const sgn=v=>(Math.abs(v)<.05?'0.0':(v>0?'+':'−')+f1(Math.abs(v)));
 const parse=d3.timeParse('%Y-%m-%d'), long=d3.timeFormat('%-d %B %Y'), short=d3.timeFormat('%-d %b %Y');
 const C={bg:css('--bg'),deep:css('--deep'),land:'#1b4250',soft:css('--soft'),ink:css('--ink'),rule:css('--rule'),hot:css('--hot'),line:css('--line')};
 const NA='#5b6f76', KX=Math.cos(17.5*Math.PI/180);
-const TABS=['present','sst','map','about'], MODES=['sst','ssta','dhw','baa'], FILES=MODES; // 'hs' (HotSpot) is hidden for now: add it here, its button and its fill() line to bring it back;
+const TABS=['present','sst','map','imagery','about'], MODES=['sst','ssta','dhw','baa'], FILES=MODES; // 'hs' (HotSpot) is hidden for now: add it here, its button and its fill() line to bring it back;
 let R=[],land=[],dates=[],T=0,sel=null,tab='present',mode='dhw',daily=[],now=null,past=null,enso=[],week=null,years=[],yearDays=0,timer=null,byId=new Map();
 
 // ---- colour ----
@@ -324,6 +336,24 @@ function dhwYears(){const rows=dhwRows(),top=d3.max(rows,d=>d.v),w=$('dplot').cl
   f.svg.append('text').attr('x',(f.m.l+f.w-f.m.r)/2).attr('y',f.h-5).attr('text-anchor','middle').style('fill',C.ink).text('Year');
   for(const d of rows)f.svg.append('rect').attr('x',f.x(d.y)-bw/2).attr('y',f.y(d.v)).attr('width',bw).attr('height',f.y(0)-f.y(d.v)).attr('fill',dhwCol(d.v)).attr('stroke',d.v>=12?'#ffffff70':null); // the darkest reds need an edge to show on the dark page
   tip('dplot',mx=>{const d=rows[Math.max(0,Math.min(rows.length-1,Math.round(f.x.invert(mx)-years[0])))];return{x:f.x(d.y),y:f.y(d.v),text:`${d.y}${d.i===rows.length-1&&yearDays<365?' so far':''}: ${f1(d.v)} °C-weeks at ${label(d.reef)} ${d.reef.id}. Average of all reefs: ${f1(d.mean)}`}})}
+// photographs of the 2024 bleaching, one at a time. Files are in images/: full size, -s for small screens, -t for the strip
+const PHOTOS={under:{lede:'Bleached corals at Eyrie Reef in the northern Great Barrier Reef.',list:[...'abcdefgl'].map(k=>['eyrie-16-3-24'+k,'Eyrie Reef, 16 March 2024','Bleached and fluorescing corals on Eyrie Reef']).concat([['eyrie-underwater','Eyrie Reef, 2024','A diver behind a bleached coral with blue tips on Eyrie Reef']])},
+  drone:{lede:'Bleached reefs at Eyrie Reef and Lizard Island, seen from the air.',list:[['lizard-island-north-point-aerial-a','North Point, Lizard Island, 2024','Pale bleached reef beside the headland at North Point'],['lizard-island-north-point-aerial-b','North Point, Lizard Island, 2024','Hundreds of white and pastel bleached corals seen from directly above'],['lizard-island-north-point-aerial-c','North Point, Lizard Island, 2024','White and pastel bleached corals seen from directly above'],['lizard-island-palfrey-aerial','Palfrey, Lizard Island, 2024','A line of pale bleached reef leading to an island'],['eyrie-reef-aerial','Eyrie Reef, 2024','The edge of Eyrie Reef dotted with white corals, with islands on the horizon']]},
+  pair:{lede:'Eyrie Reef in December 2023, before the bleaching, and in March 2024.',list:[...'abcd'].map(k=>['eyrie-paired-'+k,'Eyrie Reef, December 2023 and March 2024'])}};
+let album='under',shot=0;
+function photo(i){const {list}=PHOTOS[album],n=list.length;shot=(i+n)%n;const [f,name,alt]=list[shot],pair=album==='pair';
+  const img=(f,alt)=>{const e=new Image();e.sizes=pair?'(max-width:600px) 100vw, 50vw':'100vw';e.srcset=`images/${f}-s.webp 960w, images/${f}.webp 2000w`;e.src=`images/${f}.webp`;e.alt=alt;e.draggable=false;return e};
+  $('photo').className=pair?'pair':'';$('photo').replaceChildren(...pair?[img(f+'-1','Eyrie Reef before bleaching, December 2023'),img(f+'-2','Eyrie Reef with white bleached corals, March 2024')]:[img(f,alt)]);
+  $('iname').textContent=`${name} (${shot+1} of ${n})`;
+  [...$('strip').children].forEach((b,j)=>{b.setAttribute('aria-current',j===shot);if(j===shot)$('strip').scrollTo({left:b.offsetLeft-$('strip').offsetLeft-($('strip').clientWidth-b.offsetWidth)/2,behavior:motion()?'smooth':'auto'})});
+  const next=list[(shot+1)%n][0];for(const f of pair?[next+'-1',next+'-2']:[next])img(f,'')} // fetch the next one early
+function gallery(){$('title').textContent='2024 event - Lizard / Eyrie Reef';$('lede').textContent=PHOTOS[album].lede;for(const k in PHOTOS)$('i-'+k).setAttribute('aria-pressed',k===album);
+  $('strip').replaceChildren(...PHOTOS[album].list.map(([f],i)=>{const b=document.createElement('button'),e=new Image();e.src=`images/${f}-t.webp`;e.alt='';b.setAttribute('aria-label','Photograph '+(i+1));b.append(e);b.onclick=()=>photo(i);return b}));photo(shot)}
+for(const k in PHOTOS)$('i-'+k).onclick=()=>{album=k;shot=0;gallery()};
+$('prev').onclick=()=>photo(shot-1);$('next').onclick=()=>photo(shot+1);
+$('stage').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();photo(shot+d)}};
+{let x=null,y;$('stage').addEventListener('touchstart',e=>{x=e.touches.length===1?e.touches[0].clientX:null;y=e.touches[0].clientY},{passive:true});
+  $('stage').addEventListener('touchend',e=>{if(x==null)return;const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;x=null;if(Math.abs(dx)>40&&Math.abs(dx)>2*Math.abs(dy))photo(shot+(dx<0?1:-1))})}
 // this season in each of 10 regions, whatever season the map is showing:
 // the mean of the reefs in it, and the alert level that most of them are at
 let sectors=[];
@@ -434,7 +464,7 @@ function head(){if(tab==='sst'){yearHead();return}const ok=R.filter(r=>r.dhw[T]!
 function time(t){T=t;$('day').value=t;$('day').setAttribute('aria-valuetext',long(dates[t]));$('date').textContent=short(dates[t]);head();
   if(past)$('title').textContent=$('title').textContent.replace(/\b(are|is|have|has)\b/g,w=>({are:'were',is:'was',have:'had',has:'had'})[w]);panel();redraw()}
 function show(){tab=TABS.find(k=>location.hash==='#'+k)||'present';for(const k of TABS){$('tab-'+k).setAttribute('aria-selected',k===tab);$('tab-'+k).tabIndex=k===tab?0:-1}
-  $('view').hidden=tab!=='map';$('years').hidden=tab!=='sst';$('present').hidden=tab!=='present';$('about').hidden=tab!=='about';stop();if(tab==='about'){$('title').textContent='About GBRwatch';$('lede').textContent='If a tree falls in a forest and no one is around to hear it, does it make a sound?';ensoChart();return}if(!R.length)return;if(tab==='present'){presentHead();present()}else if(tab==='sst'){yearHead();pastEvents()}else{size();key();time(T)}}
+  $('view').hidden=tab!=='map';$('years').hidden=tab!=='sst';$('present').hidden=tab!=='present';$('imagery').hidden=tab!=='imagery';$('about').hidden=tab!=='about';stop();if(tab==='about'){$('title').textContent='About GBRwatch';$('lede').textContent='If a tree falls in a forest and no one is around to hear it, does it make a sound?';ensoChart();return}if(tab==='imagery'){gallery();return}if(!R.length)return;if(tab==='present'){presentHead();present()}else if(tab==='sst'){yearHead();pastEvents()}else{size();key();time(T)}}
 const go=k=>{location.hash=k;$('tab-'+k).focus()};
 for(const k of TABS)$('tab-'+k).onclick=()=>go(k);
 for(const k of ['sst','dhw'])$('y-'+k).onclick=()=>{chart=k;if(R.length){yearHead();pastEvents()}};
