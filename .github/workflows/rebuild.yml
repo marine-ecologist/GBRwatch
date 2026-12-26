@@ -1,0 +1,77 @@
+# Rebuild every data file from NOAA's daily files, 1985 to now. Run by hand from the Actions tab.
+# Without "replace" it only compares the rebuild with the live data and keeps the result as a download.
+name: Rebuild data from NOAA
+on:
+  workflow_dispatch:
+    inputs:
+      replace:
+        description: Replace the live data with the rebuild
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      max-parallel: 3
+      matrix:
+        years: ['1985 1989', '1990 1994', '1995 1999', '2000 2004', '2005 2009', '2010 2014', '2015 2019', '2020 2024', '2025 2100']
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet numpy h5py requests
+      - name: Read NOAA files and average them over each reef
+        run: python watch/rebuild.py fetch docs/data ${{ matrix.years }} part.npz
+      - id: name
+        run: echo "first=$(echo '${{ matrix.years }}' | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ steps.name.outputs.first }}
+          path: part.npz
+          retention-days: 7
+  build:
+    needs: fetch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    concurrency: # not at the same time as the daily update
+      group: gbrwatch
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: parts
+      - name: Install Python and R packages
+        run: |
+          pip install --quiet numpy h5py requests
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends r-base-core r-cran-ncdf4
+      - name: Build the data files and compare them with the live ones
+        run: |
+          python watch/rebuild.py build docs/data parts report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Add any newer days and the El Niño index
+        run: Rscript watch/update.R docs/data
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rebuilt-data
+          path: |
+            docs/data
+            report.md
+          retention-days: 14
+      - name: Replace the live data
+        if: inputs.replace
+        run: |
+          git add docs/data
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Rebuild GBRwatch data from NOAA"
+          git pull --rebase
+          git push
