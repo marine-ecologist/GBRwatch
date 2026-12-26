@@ -13,7 +13,7 @@ run daily by `.github/workflows/gbrwatch.yml`. It catches up on missed days by i
 - `enso.csv`, `enso_week.csv`: NOAA Climate Prediction Center's relative Niño-3.4 index, 3-month values since 1950 and the latest week.
 - `history/`: one compressed file per past season (1 September to 31 August) with daily temperature, anomaly and DHW for every reef, from 25 March 1985, and a `-heat` file with HotSpot and alert level. `index.json` lists them. The daily update adds each season when it ends. The format is described in `watch/update.R`.
 - `parquet/` (outside `docs/data`): the past seasons again for analysis, one Parquet table per season with a row per reef and day: `ID`, `date`, `sst`, `ssta`, `hotspot`, `dhw` and `alert`. In R, `arrow::open_dataset("parquet/")` opens them all as one table. A season is added by `watch/parquet.py` when it ends, because saving the current one again every day would make the repository grow by hundreds of MB a year. Until then it is in the CSV files.
-- `sectors.json`: the Present tab's 10 regions, north to south, with the reefs in each and a simplified outline. They follow the AIMS Long-Term Monitoring Program's sectors, with Cape Upstart shared between Townsville and Whitsunday. Made once by `watch/build_sectors.R`.
+- `sectors.json`: the 2026 event tab's 10 regions, north to south, with the reefs in each and a simplified outline. They follow the AIMS Long-Term Monitoring Program's sectors, with Cape Upstart shared between Townsville and Whitsunday. Made once by `watch/build_sectors.R`.
 
 ## Where the data comes from
 

@@ -1,4 +1,4 @@
-# One-off: put every reef in a region for the page's Present tab.
+# One-off: put every reef in a region for the page's 2026 event tab.
 # Regions: the sectors of the AIMS Long-Term Monitoring Program, except that reefs in its Cape Upstart sector go to
 # Townsville or Whitsunday, whichever has the nearest reef. Reefs that AIMS's list leaves out take the region of the
 # nearest listed reef. Only reefs in or beside the Great Barrier Reef Marine Park are used, so Torres Strait has none.

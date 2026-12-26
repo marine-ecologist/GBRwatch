@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GBR bleaching watch</title>
-<meta name="claude:search" content="Interactive map dashboard of coral heat stress on the Great Barrier Reef. Click any of 4,610 reefs for its sea surface temperature, anomaly, degree heating weeks and bleaching alert level. Buttons switch the map between the four, a Present tab charts this season's temperature, heat stress and alert level in four regions, a Historical tab charts daily reef temperature for every year since 1985 and an About tab explains coral bleaching and charts El Niño since 1950, with a date slider, every past season since 1985, reef search and line charts. Dark ocean map with reefs coloured by heat. Also a coral bleaching tracker, reef heat map or DHW monitor.">
+<meta name="claude:search" content="Interactive map dashboard of coral heat stress on the Great Barrier Reef. Click any of 4,610 reefs for its sea surface temperature, anomaly, degree heating weeks and bleaching alert level. Buttons switch the map between the four, a 2026 event tab shows this season's daily values for every reef in 10 regions as a heatmap, a Historical tab charts daily reef temperature for every year since 1985 and an About tab explains coral bleaching and charts El Niño since 1950, with a date slider, every past season since 1985, reef search and line charts. Dark ocean map with reefs coloured by heat. Also a coral bleaching tracker, reef heat map or DHW monitor.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#052431;--deep:#031a24;--field:#0b3445;--rule:#1f4c5e;--ink:#eef8f8;--soft:#a9c5cc;--hot:#ff8468;--line:#8fd6e0}
@@ -67,13 +67,13 @@ a{color:var(--line)}
   <h1 id="title">Heat stress on the Great Barrier Reef</h1>
   <p id="lede" role="status">Loading reef outlines and daily satellite data…</p>
   <div class="tabs" role="tablist" aria-label="View">
+    <button role="tab" id="tab-present" aria-controls="present">2026 event</button>
     <button role="tab" id="tab-map" aria-controls="view">Map</button>
-    <button role="tab" id="tab-present" aria-controls="present">Present</button>
     <button role="tab" id="tab-sst" aria-controls="years">Historical</button>
     <button role="tab" id="tab-about" aria-controls="about">About</button>
   </div>
 </header>
-<main id="view" role="tabpanel" aria-labelledby="tab-map"><div class="wrap">
+<main id="view" role="tabpanel" aria-labelledby="tab-map" hidden><div class="wrap">
   <div class="bar">
     <div class="find"><input type="search" id="q" placeholder="Find a reef by name or ID" aria-label="Find a reef by name or ID" autocomplete="off"><div id="hits" hidden></div></div>
     <div class="seg" id="mode" role="group" aria-label="Colour reefs by">
@@ -97,7 +97,7 @@ a{color:var(--line)}
     </div>
   </div>
 </div></main>
-<section id="present" role="tabpanel" aria-labelledby="tab-present" hidden><div class="wrap">
+<section id="present" role="tabpanel" aria-labelledby="tab-present"><div class="wrap">
   <div class="sectors">
     <div class="pcap"><h3 id="mcap"></h3><div class="ykey" id="mkey"></div></div>
     <div class="smap"><canvas id="sc" role="img" aria-label="Map of the Great Barrier Reef with each reef coloured by alert level and the 10 regions outlined"></canvas></div>
@@ -113,7 +113,7 @@ a{color:var(--line)}
 <section id="about" role="tabpanel" aria-labelledby="tab-about" hidden><div class="wrap">
   <div class="box">
     <h2>Why GBRwatch?</h2>
-    <p>In past mass bleaching events, it's been difficult to track the extent of heat stress on the Great Barrier Reef. GBRwatch aims to make data easier to follow in real time. If a tree falls in the woods and no one hears the sound, did the tree even fall at all?</p>
+    <p>In past mass bleaching events, it's been difficult to track the extent of heat stress on the Great Barrier Reef. GBRwatch aims to make data easier to follow in real time. Because, if a tree falls in a forest and no one is around to hear it, does it make a sound?</p>
   </div>
   <div class="box">
     <h2>What causes coral bleaching on the GBR?</h2>
@@ -129,7 +129,7 @@ a{color:var(--line)}
     <p>Temperature is NOAA Coral Reef Watch <a href="https://coralreefwatch.noaa.gov/product/5km/index_5km_sst.php">CoralTemp v3.1</a>, a night-time sea surface temperature at 5 km, and the <a href="https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php">SST anomaly</a> and <a href="https://coralreefwatch.noaa.gov/product/5km/index_5km_dhw.php">DHW</a> are the matching v3.1 products. Anomaly is the difference from the long-term average for that day of the year. Each reef's value is the area-weighted mean of the 5 km cells it overlaps. Many small reefs share a cell, so neighbours can show the same value.</p>
     <p>The usual summer peak is a reef's long-term average temperature in its hottest month, which NOAA calls the <a href="https://coralreefwatch.noaa.gov/product/5km/methodology.php#clim">maximum monthly mean</a>. The bleaching threshold is 1 °C above it, and heat stress builds into DHW once the water reaches it. Coral Reef Watch links 4 °C-weeks with a risk of reef-wide bleaching and 8 °C-weeks with a risk of reef-wide bleaching and death of heat-sensitive corals. These are satellite estimates of risk, not observed bleaching.</p>
     <p>The <a href="https://coralreefwatch.noaa.gov/product/5km/index_5km_baa-max-7d.php">bleaching alert area</a> is NOAA's own daily product, which combines how far the water is above the usual summer peak (NOAA's <a href="https://coralreefwatch.noaa.gov/product/5km/index_5km_hs.php">HotSpot</a>) with DHW. Each reef has the level that covers the largest share of its area, and the map shows the highest level of the last 7 days. Watch means above the usual summer peak by less than 1 °C. The other levels need the water to be at least 1 °C above it: Warning below 4 °C-weeks, then Alert 1 from 4, Alert 2 from 8, Alert 3 from 12, Alert 4 from 16 and Alert 5 from 20. The yearly chart of alert level starts at Alert 1, because most summers reach Watch or Warning on some days.</p>
-    <p>Reef outlines: Great Barrier Reef and Torres Strait features from <a href="https://catalogue.eatlas.org.au/geonetwork/srv/api/records/d2396b2c-68d4-4f4b-aab0-52f7bc4a81f5">eAtlas</a> (AIMS and the Great Barrier Reef Marine Park Authority), merged to one shape per reef ID. They include islands, rocks and banks as well as reefs. Coastline: <a href="https://catalogue.eatlas.org.au/geonetwork/srv/api/records/ac8e8e4f-fc0e-4a01-9c3d-f27e4a8fac3c">Great Barrier Reef Marine Park Authority</a> and <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/">Natural Earth</a>. Yearly plots run from 1985 to now. Temperature and anomaly are means of every day. DHW and alert level are the highest of the year. Past seasons run from 1 September to 31 August and start on 25 March 1985, the first day of NOAA's DHW record. Choosing one opens the day when average DHW across the reefs was highest. The 10 regions on the Present tab follow the survey sectors of the <a href="https://catalogue.eatlas.org.au/geonetwork/srv/api/records/a17249ab-5316-4396-bb27-29f2d568f727">AIMS Long-Term Monitoring Program</a>, with its Cape Upstart sector shared between Townsville and Whitsunday. Reefs without a sector take the one of the nearest reef. In the heatmap each reef is one row, ordered by region and then by latitude, and where there are more reefs than the screen can show, neighbouring rows are averaged (for alert level, the middle value is shown). A region's alert level is the one that most of its reefs are at. Torres Strait is outside all 10. El Niño index: <a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni">NOAA Climate Prediction Center</a>.</p>
+    <p>Reef outlines: Great Barrier Reef and Torres Strait features from <a href="https://catalogue.eatlas.org.au/geonetwork/srv/api/records/d2396b2c-68d4-4f4b-aab0-52f7bc4a81f5">eAtlas</a> (AIMS and the Great Barrier Reef Marine Park Authority), merged to one shape per reef ID. They include islands, rocks and banks as well as reefs. Coastline: <a href="https://catalogue.eatlas.org.au/geonetwork/srv/api/records/ac8e8e4f-fc0e-4a01-9c3d-f27e4a8fac3c">Great Barrier Reef Marine Park Authority</a> and <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/">Natural Earth</a>. Yearly plots run from 1985 to now. Temperature and anomaly are means of every day. DHW and alert level are the highest of the year. Past seasons run from 1 September to 31 August and start on 25 March 1985, the first day of NOAA's DHW record. Choosing one opens the day when average DHW across the reefs was highest. The 10 regions on the 2026 event tab follow the survey sectors of the <a href="https://catalogue.eatlas.org.au/geonetwork/srv/api/records/a17249ab-5316-4396-bb27-29f2d568f727">AIMS Long-Term Monitoring Program</a>, with its Cape Upstart sector shared between Townsville and Whitsunday. Reefs without a sector take the one of the nearest reef. In the heatmap each reef is one row, ordered by region and then by latitude, and where there are more reefs than the screen can show, neighbouring rows are averaged (for alert level, the middle value is shown). A region's alert level is the one that most of its reefs are at. Torres Strait is outside all 10. El Niño index: <a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni">NOAA Climate Prediction Center</a>.</p>
   </div>
   <div class="box">
     <h2>References</h2>
@@ -157,8 +157,8 @@ const sgn=v=>(Math.abs(v)<.05?'0.0':(v>0?'+':'−')+f1(Math.abs(v)));
 const parse=d3.timeParse('%Y-%m-%d'), long=d3.timeFormat('%-d %B %Y'), short=d3.timeFormat('%-d %b %Y');
 const C={bg:css('--bg'),deep:css('--deep'),land:'#1b4250',soft:css('--soft'),ink:css('--ink'),rule:css('--rule'),hot:css('--hot'),line:css('--line')};
 const NA='#5b6f76', KX=Math.cos(17.5*Math.PI/180);
-const TABS=['map','present','sst','about'], MODES=['sst','ssta','dhw','baa'], FILES=MODES; // 'hs' (HotSpot) is hidden for now: add it here, its button and its fill() line to bring it back;
-let R=[],land=[],dates=[],T=0,sel=null,tab='map',mode='dhw',daily=[],now=null,past=null,enso=[],week=null,years=[],yearDays=0,timer=null,byId=new Map();
+const TABS=['present','map','sst','about'], MODES=['sst','ssta','dhw','baa'], FILES=MODES; // 'hs' (HotSpot) is hidden for now: add it here, its button and its fill() line to bring it back;
+let R=[],land=[],dates=[],T=0,sel=null,tab='present',mode='dhw',daily=[],now=null,past=null,enso=[],week=null,years=[],yearDays=0,timer=null,byId=new Map();
 
 // ---- colour ----
 // RdBu with red as hot, trimmed so its darkest ends still show on the dark map
@@ -397,7 +397,7 @@ function head(){if(tab==='sst'){yearHead();return}const ok=R.filter(r=>r.dhw[T]!
     $('lede').textContent=`On ${long(dates[T])} reefs averaged ${f1(d3.mean(ok,r=>r.sst[T]))} °C, and ${hot?num(hot)+' were':'none was'} at least 1 °C above their usual summer peak. Click a reef for its temperature.`}}
 function time(t){T=t;$('day').value=t;$('day').setAttribute('aria-valuetext',long(dates[t]));$('date').textContent=short(dates[t]);head();
   if(past)$('title').textContent=$('title').textContent.replace(/\b(are|is|have|has)\b/g,w=>({are:'were',is:'was',have:'had',has:'had'})[w]);panel();redraw()}
-function show(){tab=TABS.find(k=>location.hash==='#'+k)||'map';for(const k of TABS){$('tab-'+k).setAttribute('aria-selected',k===tab);$('tab-'+k).tabIndex=k===tab?0:-1}
+function show(){tab=TABS.find(k=>location.hash==='#'+k)||'present';for(const k of TABS){$('tab-'+k).setAttribute('aria-selected',k===tab);$('tab-'+k).tabIndex=k===tab?0:-1}
   $('view').hidden=tab!=='map';$('years').hidden=tab!=='sst';$('present').hidden=tab!=='present';$('about').hidden=tab!=='about';stop();$('lede').hidden=tab==='about';if(tab==='about'){$('title').textContent='About GBRwatch';ensoChart();return}if(!R.length)return;if(tab==='present'){presentHead();present()}else if(tab==='sst'){yearHead();yearChart()}else{size();key();time(T)}}
 const go=k=>{location.hash=k;$('tab-'+k).focus()};
 for(const k of TABS)$('tab-'+k).onclick=()=>go(k);
