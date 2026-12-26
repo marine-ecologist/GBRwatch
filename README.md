@@ -12,7 +12,7 @@ run daily by `.github/workflows/gbrwatch.yml`. It catches up on missed days by i
 - `mmm.csv`: each reef's maximum monthly mean (copied from `reefs.json`), the baseline for HotSpot and alert levels.
 - `enso.csv`, `enso_week.csv`: NOAA Climate Prediction Center's relative Niño-3.4 index, 3-month values since 1950 and the latest week.
 - `history/`: one compressed file per past season (1 September to 31 August) with daily temperature, anomaly and DHW for every reef, from 25 March 1985. `index.json` lists them. The daily update adds each season when it ends. The format is described in `watch/update.R`.
-- `sectors.json`: GBRMPA's four management areas, north to south, with the reefs in each and a simplified outline. Made once by `watch/build_sectors.R`.
+- `sectors.json`: the Present tab's 10 regions, north to south, with the reefs in each and a simplified outline. They follow the AIMS Long-Term Monitoring Program's sectors, with Cape Upstart shared between Townsville and Whitsunday. Made once by `watch/build_sectors.R`.
 
 ## Where the data comes from
 
