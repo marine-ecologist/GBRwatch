@@ -94,14 +94,16 @@ todo <- do.call(rbind, lapply(names(have), function(key) {
   if (length(d)) data.frame(key = key, day = d)
 }))
 this_season <- function(key) load(key)[-1]
-gbr_mean <- function() { # reef-average SST for every day, 1985 on, for the "Timeseries" tab
+gbr_mean <- function() { # reef-average SST and anomaly for every day, 1985 on, for the "Timeseries" tab
   f <- file.path(folder, "gbr_sst.csv")
   h <- read.csv(f)
   x <- this_season("sst")
-  add <- setdiff(names(x), h$date)
+  a <- this_season("ssta")
+  add <- setdiff(intersect(names(x), names(a)), h$date)
   if (!length(add)) return(invisible())
-  h <- rbind(h, data.frame(date = add, sst = round(colMeans(x[add], na.rm = TRUE), 3)))
-  write.csv(h[order(h$date), ], f, row.names = FALSE, quote = FALSE)
+  h <- rbind(h, data.frame(date = add, sst = round(colMeans(x[add], na.rm = TRUE), 3),
+                           ssta = round(colMeans(a[add], na.rm = TRUE), 3)))
+  write.csv(h[order(h$date), ], f, row.names = FALSE, quote = FALSE, na = "")
 }
 alert <- function(hotspot, dhw) # Coral Reef Watch's Bleaching Alert Area levels, 0 (no stress) to 7 (Alert 5)
   ifelse(hotspot <= 0, 0, ifelse(hotspot < 1, 1, 2 + findInterval(dhw, c(4, 8, 12, 16, 20))))
