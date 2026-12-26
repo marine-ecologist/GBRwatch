@@ -96,7 +96,7 @@ a{color:var(--line)}
   </div>
 </div></main>
 <section id="years" role="tabpanel" aria-labelledby="tab-sst" hidden><div class="wrap">
-  <h2>Daily sea surface temperature, Great Barrier Reef</h2><p>Average of all reefs, °C. Each line is one year. Point at a line to name it.</p>
+  <h2>Daily sea surface temperature, Great Barrier Reef</h2><p>Average of all reefs, °C. Each line is one year, July to June. Point at a line to name it.</p>
   <figure id="yfig"><svg id="yplot" height="520"></svg></figure>
   <div class="ykey" id="ykey"></div>
 </div></section>
@@ -251,27 +251,27 @@ function annual(){const k=metric(),part=yearDays<330&&(k==='sst'||k==='hs'),a=se
   const text=v=>k==='sst'||k==='hs'?f2(v)+' °C':k==='ssta'?(v<0?'−':'+')+f2(Math.abs(v))+' °C':say(k,v);
   tip('annual',mx=>{const i=Math.max(0,Math.min(years.length-1,Math.round(f.x.invert(mx)-years[0])));return a[i]==null?null:{x:f.x(years[i]),y:Math.min(f.y(a[i]),f.y(base)),text:years[i]+(yearDays<365&&i===years.length-1?' so far':'')+': '+text(a[i])}})}
 let gm=[];
-// every year of daily reef-average temperature on one January to December axis
+// every year of daily reef-average temperature on one July to June axis, so each line holds one whole summer
 const DEC={1980:'#4a8fc0',1990:'#86b6d6',2000:'#dfe6e8',2010:'#e8bda6',2020:'#e08f6e'}, NOW='#ff2f2f', HOT='#b3232f';
 function yearChart(){if(!daily.length)return;const w=$('yplot').clientWidth,small=w<620;$('yplot').setAttribute('height',small?380:520);
-  const ref0=d=>new Date(2000,d.getMonth(),d.getDate()),by=d3.groups(daily,d=>d[0].getFullYear()).map(([y,v])=>({y,p:v.map(d=>[ref0(d[0]),d[1]]),n:v.length,m:d3.mean(v,d=>d[1])}));
+  const ref0=d=>new Date(d.getMonth()>5?1999:2000,d.getMonth(),d.getDate()),span=y=>`${y}–${String(y+1).slice(2)}`,by=d3.groups(daily,d=>d[0].getFullYear()-(d[0].getMonth()<6)).map(([y,v])=>({y,p:v.map(d=>[ref0(d[0]),d[1]]),n:v.length,m:d3.mean(v,d=>d[1])}));
   const cur=by.at(-1),rec=d3.greatest(by.filter(b=>b!==cur&&b.n>360),b=>b.m),colr=b=>b===cur?NOW:b===rec?HOT:DEC[Math.floor(b.y/10)*10],e=d3.extent(daily,d=>d[1]);
-  const dom=[new Date(2000,0,1),new Date(2000,11,31)],f=frame('yplot',dom,[Math.floor(e[0]*2)/2,Math.ceil(e[1]*2)/2],null);
+  const dom=[new Date(1999,6,1),new Date(2000,5,30)],f=frame('yplot',dom,[Math.floor(e[0]*2)/2,Math.ceil(e[1]*2)/2],null);
   for(const m of d3.timeMonth.range(...dom)){f.svg.append('line').attr('x1',f.x(m)).attr('x2',f.x(m)).attr('y1',f.m.t).attr('y2',f.h-f.m.b).attr('stroke',C.rule).attr('stroke-opacity',.6);
     const mid=f.x(d3.timeDay.offset(m,15));f.svg.append('text').attr('x',mid).attr('y',f.h-5).attr('text-anchor','middle').text(d3.timeFormat(small?'%b':'%B')(m).slice(0,small&&w<480?1:9))}
   const line=ln(f.x,f.y),draw1=b=>f.svg.append('path').attr('d',line(b.p)).attr('fill','none').attr('stroke',colr(b)).attr('stroke-linejoin','round').attr('stroke-width',b===cur?3:b===rec?2:1).attr('stroke-opacity',b===cur||b===rec?1:.75);
   by.filter(b=>b!==cur&&b!==rec).forEach(draw1);draw1(rec);draw1(cur);
   const halo=(x,y,t,a)=>f.svg.append('text').attr('x',x).attr('y',y).attr('text-anchor',a).attr('stroke',C.deep).attr('stroke-width',5).attr('paint-order','stroke').style('fill',C.ink).style('font-weight',600).text(t);
   const z=cur.p.at(-1),zx=f.x(z[0]),top=d3.greatest(rec.p,d=>d[1]);f.svg.append('circle').attr('cx',zx).attr('cy',f.y(z[1])).attr('r',5).attr('fill',NOW);
-  halo(Math.min(zx,f.w-f.m.r),f.y(z[1])-14,short(daily.at(-1)[0]),zx>f.w-90?'end':'middle');halo(f.x(top[0]),f.y(top[1])-8,rec.y,'middle');
+  halo(Math.min(zx,f.w-f.m.r),f.y(z[1])-14,short(daily.at(-1)[0]),zx>f.w-90?'end':'middle');halo(f.x(top[0]),f.y(top[1])-8,span(rec.y),'middle');
   const hi=f.svg.append('path').attr('fill','none').attr('stroke',C.ink).attr('stroke-width',2.5).attr('pointer-events','none');
   const svg=$('yplot');tip('yplot',()=>null);const t=$('yfig').querySelector('.tip');
-  svg.onpointermove=ev=>{const [mx,my]=d3.pointer(ev,svg),d=f.x.invert(Math.max(f.m.l,Math.min(f.w-f.m.r,mx))),key=+new Date(2000,d.getMonth(),d.getDate());let best=null;
+  svg.onpointermove=ev=>{const [mx,my]=d3.pointer(ev,svg),d=f.x.invert(Math.max(f.m.l,Math.min(f.w-f.m.r,mx))),key=+ref0(d);let best=null;
     for(const b of by){const q=b.p.find(q=>+q[0]===key);if(q){const g=Math.abs(f.y(q[1])-my);if(!best||g<best.g)best={g,b,q}}}
-    if(!best||best.g>40){t.hidden=true;hi.attr('d',null);return}hi.attr('d',line(best.b.p));t.hidden=false;t.textContent=d3.timeFormat('%-d %B ')(best.q[0])+best.b.y+': '+f2(best.q[1])+' °C';
+    if(!best||best.g>40){t.hidden=true;hi.attr('d',null);return}hi.attr('d',line(best.b.p));t.hidden=false;t.textContent=d3.timeFormat('%-d %B ')(best.q[0])+(best.b.y+(best.q[0].getMonth()<6))+': '+f2(best.q[1])+' °C';
     t.style.left=Math.max(0,Math.min(f.x(best.q[0])-t.offsetWidth/2,f.w-t.offsetWidth))+'px';t.style.top=svg.offsetTop+f.y(best.q[1])-38+'px'};
   svg.onpointerleave=()=>{t.hidden=true;hi.attr('d',null)};
-  $('ykey').replaceChildren(...[[cur.y,NOW],[rec.y+' (warmest full year)',HOT],...Object.entries(DEC).reverse().map(([d,c])=>[d+'s',c])].map(([l,c])=>{const n=document.createElement('span'),i=document.createElement('i');i.style.background=c;n.append(i,String(l));return n}))}
+  $('ykey').replaceChildren(...[[span(cur.y),NOW],[span(rec.y)+' (warmest full year)',HOT],...Object.entries(DEC).reverse().map(([d,c])=>[d+'s',c])].map(([l,c])=>{const n=document.createElement('span'),i=document.createElement('i');i.style.background=c;n.append(i,String(l));return n}))}
 // NOAA's relative Nino-3.4 index: red bars are warm (El Nino side), blue are cool (La Nina side)
 function ensoChart(){if(!enso.length)return;const w=$('eplot').clientWidth,last=enso.at(-1),top=d3.greatest(enso,d=>d.v),e=d3.extent(enso,d=>d.v),from=new Date(1950,0,1),to=new Date(last.d.getFullYear()+2,0,1);
   const f=frame('eplot',[from,to],[Math.min(-2.5,e[0]-.2),Math.max(3,e[1],week.v)+.2],d3.range(1950,to.getFullYear(),w<480?20:10).map(y=>[new Date(y,0,1),y]),34,[-2,-1,0,1,2,3].map(v=>[v,(v>0?'+':v<0?'−':'')+Math.abs(v)]));
