@@ -259,7 +259,7 @@ function yearChart(){if(!daily.length)return;const w=$('yplot').clientWidth,smal
   const dom=[new Date(1999,6,1),new Date(2000,5,30)],f=frame('yplot',dom,[Math.floor(e[0]*2)/2,Math.ceil(e[1]*2)/2],null);
   for(const m of d3.timeMonth.range(...dom)){f.svg.append('line').attr('x1',f.x(m)).attr('x2',f.x(m)).attr('y1',f.m.t).attr('y2',f.h-f.m.b).attr('stroke',C.rule).attr('stroke-opacity',.6);
     const mid=f.x(d3.timeDay.offset(m,15));f.svg.append('text').attr('x',mid).attr('y',f.h-5).attr('text-anchor','middle').text(d3.timeFormat(small?'%b':'%B')(m).slice(0,small&&w<480?1:9))}
-  const line=ln(f.x,f.y),draw1=b=>f.svg.append('path').attr('d',line(b.p)).attr('fill','none').attr('stroke',colr(b)).attr('stroke-linejoin','round').attr('stroke-width',b===cur?3:b===rec?2:1).attr('stroke-opacity',b===cur||b===rec?1:.75);
+  const line=ln(f.x,f.y),draw1=b=>f.svg.append('path').attr('d',line(b.p)).attr('fill','none').attr('stroke',colr(b)).attr('stroke-linejoin','round').attr('stroke-width',b===cur?3.5:b===rec?2:1).attr('stroke-opacity',b===cur?1:b===rec?.85:.3);
   by.filter(b=>b!==cur&&b!==rec).forEach(draw1);draw1(rec);draw1(cur);
   const halo=(x,y,t,a)=>f.svg.append('text').attr('x',x).attr('y',y).attr('text-anchor',a).attr('stroke',C.deep).attr('stroke-width',5).attr('paint-order','stroke').style('fill',C.ink).style('font-weight',600).text(t);
   const z=cur.p.at(-1),zx=f.x(z[0]),top=d3.greatest(rec.p,d=>d[1]);f.svg.append('circle').attr('cx',zx).attr('cy',f.y(z[1])).attr('r',5).attr('fill',NOW);
