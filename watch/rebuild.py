@@ -3,8 +3,8 @@
   python rebuild.py fetch <data dir> <first year> <last year> <out .npz>
   python rebuild.py build <data dir> <folder of .npz files> <report .md>
 
-fetch reads each day of CoralTemp v3.1 SST, SST anomaly and DHW straight from NOAA Coral Reef Watch and
-averages it over each reef with weights.csv. It reads only the part of each file that covers the reef.
+fetch reads each day of CoralTemp v3.1 SST, SST anomaly, DHW, HotSpot and alert level straight from NOAA
+Coral Reef Watch and averages it over each reef with weights.csv (alert: the level covering most of the reef). It reads only the part of each file that covers the reef.
 build compares the result with the files in <data dir>, writes the report, then writes the new files there.
 A season file whose values have not changed is left alone, so the repository does not grow for nothing.
 Run by .github/workflows/rebuild.yml. New days are added by update.R. Needs numpy, h5py and requests.
@@ -14,11 +14,14 @@ from multiprocessing import Pool
 import numpy as np
 
 BASE = "https://www.star.nesdis.noaa.gov/pub/sod/mecb/crw/data/5km/v3.1_op/nc/v1.0/daily"
-PRODUCTS = {  # file name, variable, first day, plausible range (as in update.R)
-    "sst": ("coraltemp_v3.1_", "analysed_sst", dt.date(1985, 1, 1), (-2, 45)),
-    "ssta": ("ct5km_ssta_v3.1_", "sea_surface_temperature_anomaly", dt.date(1985, 1, 1), (-15, 15)),
-    "dhw": ("ct5km_dhw_v3.1_", "degree_heating_week", dt.date(1985, 3, 25), (0, 100)),
+PRODUCTS = {  # folder and file name, variable, first day, plausible range (as in update.R)
+    "sst": ("sst", "coraltemp_v3.1_", "analysed_sst", dt.date(1985, 1, 1), (-2, 45)),
+    "ssta": ("ssta", "ct5km_ssta_v3.1_", "sea_surface_temperature_anomaly", dt.date(1985, 1, 1), (-15, 15)),
+    "dhw": ("dhw", "ct5km_dhw_v3.1_", "degree_heating_week", dt.date(1985, 3, 25), (0, 100)),
+    "hs": ("hs", "ct5km_hs_v3.1_", "hotspot", dt.date(1985, 1, 1), (-15, 15)),
+    "baa": ("baa5", "ct5km_baa5_v3.1_", "bleaching_alert_area", dt.date(1985, 3, 25), (0, 7)),
 }
+FILES = {"": ("sst", "ssta", "dhw"), "-heat": ("hs", "baa")}  # the two files of a past season
 START = dt.date(1985, 1, 1)
 SEASONS_FROM = dt.date(1985, 3, 25)
 GONE = -32768  # no data, in hundredths
@@ -48,6 +51,12 @@ class Weights:
         out = np.full(n, GONE, np.int16)
         out[m > 0] = np.rint(100 * s[m > 0] / m[m > 0])
         return out
+
+    def level(self, v):  # the alert level covering the largest area of each reef, the higher one in a tie
+        ok = np.isfinite(v)
+        n = len(self.ids)
+        area = np.bincount(self.reef[ok] * 8 + v[ok].astype(int), self.m2[ok], n * 8).reshape(n, 8).round()
+        return np.where(area.any(1), 100 * (7 - area[:, ::-1].argmax(1)), GONE).astype(np.int16)
 
 
 class Remote(io.RawIOBase):
@@ -110,8 +119,8 @@ class Remote(io.RawIOBase):
 def one_file(job):  # None when NOAA has no such file
     import h5py
     key, day = job
-    prefix, var, _, (low, high) = PRODUCTS[key]
-    url = f"{BASE}/{key}/{day:%Y}/{prefix}{day:%Y%m%d}.nc"
+    source, prefix, var, _, (low, high) = PRODUCTS[key]
+    url = f"{BASE}/{source}/{day:%Y}/{prefix}{day:%Y%m%d}.nc"
     try:
         with h5py.File(Remote(url), "r") as f:
             d, lat, lon = f[var], f["lat"][:], f["lon"][:]
@@ -128,7 +137,9 @@ def one_file(job):  # None when NOAA has no such file
         return key, day, None
     if not np.isfinite(v).any() or np.nanmin(v) < low or np.nanmax(v) > high:
         raise ValueError(f"Values out of range in {url}")
-    return key, day, W.mean(v)
+    if key == "hs":
+        v = np.maximum(v, 0)  # NOAA's grid goes below 0 where the water is cooler than the summer peak; that is no HotSpot
+    return key, day, W.level(v) if key == "baa" else W.mean(v)
 
 
 def fetch(folder, first, last, out):
@@ -139,7 +150,7 @@ def fetch(folder, first, last, out):
     days = [a + k * DAY for k in range((b - a).days + 1)]
     data = {k: np.full((len(days), len(W.ids)), GONE, np.int16) for k in PRODUCTS}
     have = {k: np.zeros(len(days), bool) for k in PRODUCTS}
-    jobs = [(k, d) for d in days for k in PRODUCTS if d >= PRODUCTS[k][2]]
+    jobs = [(k, d) for d in days for k in PRODUCTS if d >= PRODUCTS[k][3]]
     began = time.time()
     with Pool(8) as pool:
         for n, (key, day, v) in enumerate(pool.imap_unordered(one_file, jobs, chunksize=4), 1):
@@ -176,7 +187,7 @@ def pack(a):  # the season format described in update.R
 
 def unpack(b, n, days):
     size = n * days
-    for k in range(3):
+    for k in range(len(b) // (2 * size)):
         x = np.frombuffer(b, np.uint8, 2 * size, 2 * size * k).reshape(2, -1).astype(np.int64)
         yield (np.cumsum((x[0] + 256 * x[1]).reshape(n, days), 1) % 65536).astype(np.uint16).view(np.int16)
 
@@ -202,7 +213,7 @@ def build(folder, parts, report):
     dates = [START + k * DAY for k in range(end)]
     last = dates[-1]
     lines = [f"# Rebuild of the GBRwatch data from NOAA, {START} to {last}", "",
-             f"{n} reefs, {end} days, {sum(end - (PRODUCTS[k][2] - START).days for k in PRODUCTS)} NOAA files.", "",
+             f"{n} reefs, {end} days, {sum(end - (PRODUCTS[k][3] - START).days for k in PRODUCTS)} NOAA files.", "",
              "| File | Values compared | Different | Largest difference |", "|---|---|---|---|"]
 
     def compare(name, old, new, note=""):
@@ -219,22 +230,24 @@ def build(folder, parts, report):
     index, kept = [], 0
     for y in range(1984, this):
         a, b = max(SEASONS_FROM, dt.date(y, 9, 1)), dt.date(y + 1, 9, 1)
-        part = [data[k][(a - START).days:(b - START).days].T for k in PRODUCTS]
-        packed = b"".join(pack(p) for p in part)
-        path = os.path.join(folder, "history", f"{y}.bin.gz")
         index.append({"start": str(a), "days": (b - a).days})
-        old = gzip.open(path).read() if os.path.exists(path) else b""
-        if len(old) == len(packed):
-            before = np.concatenate([p.ravel() for p in unpack(old, n, (b - a).days)]) / 100
-            after = np.concatenate([p.ravel() for p in part]) / 100
-            compare(f"history/{y}.bin.gz", before, after)
-        else:
-            lines.append(f"| history/{y}.bin.gz | 0 | new | |")
-        if old == packed:
-            kept += 1
-            continue
-        with open(path, "wb") as f:
-            f.write(gzip.compress(packed, 9, mtime=0))
+        for suffix, keys in FILES.items():
+            part = [data[k][(a - START).days:(b - START).days].T for k in keys]
+            packed = b"".join(pack(p) for p in part)
+            name = f"history/{y}{suffix}.bin.gz"
+            path = os.path.join(folder, name)
+            old = gzip.open(path).read() if os.path.exists(path) else b""
+            if len(old) == len(packed):
+                before = np.concatenate([p.ravel() for p in unpack(old, n, (b - a).days)]) / 100
+                after = np.concatenate([p.ravel() for p in part]) / 100
+                compare(name, before, after)
+            else:
+                lines.append(f"| {name} | 0 | new | |")
+            if old == packed:
+                kept += 1
+                continue
+            with open(path, "wb") as f:
+                f.write(gzip.compress(packed, 9, mtime=0))
     with open(os.path.join(folder, "history", "index.json"), "w") as f:
         f.write("[\n" + ",\n".join(json.dumps(e) for e in index) + "\n]\n")
 
@@ -242,12 +255,15 @@ def build(folder, parts, report):
     a = (dt.date(this, 9, 1) - START).days
     for key in PRODUCTS:
         path = os.path.join(folder, key + ".csv")
-        old = table(path)
         season = np.where(data[key][a:] == GONE, np.nan, data[key][a:] / 100)
         new = {str(d): season[k] for k, d in enumerate(dates[a:])}
-        shared = [k for k, d in enumerate(old[0]) if d in new]
-        assert [r[0] for r in old[1:]] == W.ids
-        compare(key + ".csv", numbers([[r[k] for k in shared] for r in old[1:]]), np.array([new[old[0][k]] for k in shared]).T)
+        if os.path.exists(path):
+            old = table(path)
+            shared = [k for k, d in enumerate(old[0]) if d in new]
+            assert [r[0] for r in old[1:]] == W.ids
+            compare(key + ".csv", numbers([[r[k] for k in shared] for r in old[1:]]), np.array([new[old[0][k]] for k in shared]).T)
+        else:
+            lines.append(f"| {key}.csv | 0 | new | |")
         write(path, ["ID"] + list(new), ([i] + [text(v, 2) for v in r] for i, r in zip(W.ids, season.T)))
 
     # Average of all reefs, every day
@@ -261,19 +277,11 @@ def build(folder, parts, report):
     write(path, ["date", "sst", "ssta"], ([d, text(v[0], 3), text(v[1], 3)] for d, v in rows.items()))
 
     # Yearly values: means of temperature, anomaly and HotSpot, highs of DHW and alert level
-    m = table(os.path.join(folder, "mmm.csv"))[1:]
-    assert [r[0] for r in m] == W.ids
-    mmm = numbers([[r[1]] for r in m])[:, 0]
-    above = np.round(real["sst"] - mmm, 2)
-    dhw = real["dhw"]
-    with np.errstate(invalid="ignore"):
-        level = np.where(above <= 0, 0, np.where(above < 1, 1, 2 + np.digitize(np.nan_to_num(dhw), [4, 8, 12, 16, 20]))).astype(float)
-    level[~np.isfinite(above)] = np.nan  # before 25 March 1985 there is no DHW, so a hot day counts as Warning
     year = np.array([d.year for d in dates])
     years = list(range(START.year, last.year + 1))
     top = lambda v: np.where(np.isfinite(v).any(0), np.max(np.where(np.isfinite(v), v, -1), 0), np.nan)
-    daily = {"sst": (real["sst"], None, 4), "ssta": (real["ssta"], None, 4), "hs": (np.maximum(above, 0), None, 4),
-             "dhw": (dhw, top, 2), "baa": (level, top, 0)}
+    daily = {"sst": (real["sst"], None, 4), "ssta": (real["ssta"], None, 4), "hs": (real["hs"], None, 4),
+             "dhw": (real["dhw"], top, 2), "baa": (real["baa"], top, 0)}
     for key, (v, high, digits) in daily.items():
         new = np.array([high(v[year == y]) if high else v[year == y].mean(0) for y in years]).T
         path = os.path.join(folder, f"annual_{key}.csv")
@@ -284,7 +292,7 @@ def build(folder, parts, report):
                 np.round(new[:, [y - years[0] for y in done]], digits), ", finished years")
         write(path, ["ID"] + [str(y) for y in years], ([i] + ([text(q, digits) if digits else ("" if np.isnan(q) else str(int(q))) for q in r]) for i, r in zip(W.ids, new)))
     write(os.path.join(folder, "annual_days.csv"), ["year", "days"], ([str(y), str(int((year == y).sum()))] for y in years))
-    lines += ["", f"{kept} of {len(index)} season files are unchanged."]
+    lines += ["", f"{kept} of {len(index) * len(FILES)} season files are unchanged."]
     with open(report, "w") as f:
         f.write("\n".join(lines) + "\n")
     print("\n".join(lines))
