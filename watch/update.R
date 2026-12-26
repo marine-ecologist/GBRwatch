@@ -94,7 +94,7 @@ todo <- do.call(rbind, lapply(names(have), function(key) {
   if (length(d)) data.frame(key = key, day = d)
 }))
 this_season <- function(key) load(key)[-1]
-gbr_mean <- function() { # reef-average SST for every day, 1985 on, for the "SST over time" chart
+gbr_mean <- function() { # reef-average SST for every day, 1985 on, for the "Timeseries" tab
   f <- file.path(folder, "gbr_sst.csv")
   h <- read.csv(f)
   x <- this_season("sst")
