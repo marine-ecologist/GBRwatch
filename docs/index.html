@@ -336,24 +336,25 @@ function present(){const t=now.dates.length-1,n=t+1,dom=[now.dates[0],now.dates[
   $('hcap').textContent={sst:'Temperature each day, °C',ssta:'SST anomaly each day, °C',dhw:'Heat stress each day, °C-weeks (DHW)',baa:'Alert level, 7-day highest'}[heat];
   if(heat==='baa'){const e=document.createElement('div');e.className='ykey';e.append(...ALERT.map(a=>chip(a[0],a[1])));$('hkey').replaceChildren(e)}else $('hkey').replaceChildren(...ramp(heat));
   const view=sectorMap();if(!$('sc').clientHeight)return; // not laid out yet
-  const rows=sectors.flatMap(s=>s.reefs.map(id=>byId.get(id)).sort((a,b)=>b.lat-a.lat)),H=$('sc').clientHeight,svg=$('heat'),w=svg.clientWidth,l=.5,r=w-46,y=d3.scaleLinear([0,rows.length],[0,H]);
-  svg.setAttribute('height',H+48);const g=d3.select(svg);g.selectAll('*').remove();
+  const H=$('sc').clientHeight,svg=$('heat'),w=svg.clientWidth,l=0,r=w-46,gap=5,g=d3.select(svg);svg.setAttribute('height',H+48);g.selectAll('*').remove();
+  // each region is a block of rows, with a gap before the next
+  const size=(H-gap*(sectors.length-1))/d3.sum(sectors,s=>s.reefs.length);let top=0;
+  const blocks=sectors.map(s=>{const b={s,rows:s.reefs.map(id=>byId.get(id)).sort((a,b)=>b.lat-a.lat),y:top,h:s.reefs.length*size};top+=b.h+gap;return b});
   // one pixel a day across, and as many rows as the screen can show; reefs that share a row are averaged, or for alert level show the middle one
-  const c=document.createElement('canvas'),q=c.getContext('2d'),m=Math.min(rows.length,Math.round(H*Math.max(2,devicePixelRatio||1)));c.width=n;c.height=m;const im=q.createImageData(n,m);
-  for(let k=0;k<m;k++){const part=rows.slice(Math.floor(k*rows.length/m),Math.max(Math.floor(k*rows.length/m)+1,Math.floor((k+1)*rows.length/m))).map(o=>now.vals.get(o.id)[heat]);
-    for(let j=0;j<n;j++){const v=heat==='baa'?d3.quickselect(part.map(a=>a[j]),part.length>>1)[part.length>>1]:d3.mean(part,a=>a[j]),z=d3.rgb(v==null?NA:COL[heat](v));im.data.set([z.r,z.g,z.b,255],4*(k*n+j))}}
-  q.putImageData(im,0,0);
-  g.append('image').attr('href',c.toDataURL()).attr('x',l).attr('width',r-l).attr('height',H).attr('preserveAspectRatio','none').style('image-rendering','pixelated');
-  let at=0;for(const s of sectors){const a=y(at),b=y(at+=s.reefs.length);
-    g.append('rect').attr('x',l).attr('y',a).attr('width',r-l).attr('height',b-a).attr('fill','none').attr('stroke','#000').attr('stroke-width',1);
-    // every 4 degrees of latitude, in each region that crosses it
-    const lat=rows.slice(at-s.reefs.length,at).map(o=>-o.lat);for(const v of[12,16,20,24])if(lat[0]<v&&lat.at(-1)>v){const h=y(at-s.reefs.length+d3.bisect(lat,v));
-      g.append('line').attr('x1',r).attr('x2',r+6).attr('y1',h).attr('y2',h).attr('stroke',C.ink);g.append('text').attr('x',r+9).attr('y',h).attr('dy','.35em').style('fill',C.ink).text(v+'°S')}}
+  const c=document.createElement('canvas'),q=c.getContext('2d'),marked=new Set();
+  for(const {rows,y,h} of blocks){const m=Math.max(1,Math.min(rows.length,Math.round(h*Math.max(2,devicePixelRatio||1))));c.width=n;c.height=m;const im=q.createImageData(n,m);
+    for(let k=0;k<m;k++){const from=Math.floor(k*rows.length/m),part=rows.slice(from,Math.max(from+1,Math.floor((k+1)*rows.length/m))).map(o=>now.vals.get(o.id)[heat]);
+      for(let j=0;j<n;j++){const v=heat==='baa'?d3.quickselect(part.map(a=>a[j]),part.length>>1)[part.length>>1]:d3.mean(part,a=>a[j]),z=d3.rgb(v==null?NA:COL[heat](v));im.data.set([z.r,z.g,z.b,255],4*(k*n+j))}}
+    q.putImageData(im,0,0);
+    g.append('image').attr('href',c.toDataURL()).attr('x',l).attr('y',y).attr('width',r-l).attr('height',h).attr('preserveAspectRatio','none').style('image-rendering','pixelated');
+    // every 2 degrees of latitude, once each: where regions overlap, the northern one has the mark
+    const lat=rows.map(o=>-o.lat);for(let v=10;v<=24;v+=2)if(!marked.has(v)&&lat[0]<v&&lat.at(-1)>v){marked.add(v);const at=y+d3.bisect(lat,v)*size;
+      g.append('line').attr('x1',r).attr('x2',r+6).attr('y1',at).attr('y2',at).attr('stroke',C.ink);g.append('text').attr('x',r+9).attr('y',at).attr('dy','.35em').style('fill',C.ink).text(v+'°S')}}
   calendar({svg:g,x:d3.scaleTime(dom,[l,r]),w,h:H+46,m:{l,r:w-r,t:0,b:46}},dom);
   const mark=g.append('rect').attr('fill','none').attr('stroke','#fff').attr('stroke-width',2).attr('pointer-events','none');let on=null;
-  const pick=s=>{if(s===on)return;on=s;sectorMap(s||undefined);if(!s){mark.attr('width',0);return}const a=d3.sum(sectors.slice(0,sectors.indexOf(s)),o=>o.reefs.length);mark.attr('x',l).attr('y',y(a)).attr('width',r-l).attr('height',y(a+s.reefs.length)-y(a))};
-  let my=0;tip('heat',mx=>{const j=Math.floor((mx-l)/(r-l)*n),k=Math.floor(y.invert(my));if(j<0||j>t||k<0||k>=rows.length){pick(null);return null}
-    const o=rows[k],v=now.vals.get(o.id)[heat][j];let e=0;pick(sectors.find(s=>(e+=s.reefs.length)>k));return{x:l+(j+.5)/n*(r-l),y:my,text:`${label(o)} ${o.id}, ${(-o.lat).toFixed(1)}°S, ${d3.timeFormat('%-d %b')(now.dates[j])}: ${say(heat,v)}`}});
+  const pick=s=>{if(s===on)return;on=s;sectorMap(s||undefined);const b=blocks.find(b=>b.s===s);mark.attr('x',l).attr('y',b?b.y:0).attr('width',b?r-l:0).attr('height',b?b.h:0)};
+  let my=0;tip('heat',mx=>{const j=Math.floor((mx-l)/(r-l)*n),b=blocks.find(b=>my>=b.y&&my<b.y+b.h+(b===blocks.at(-1)?0:gap));if(j<0||j>t||!b){pick(null);return null}
+    const o=b.rows[Math.min(b.rows.length-1,Math.floor((my-b.y)/size))];pick(b.s);return{x:l+(j+.5)/n*(r-l),y:my,text:`${label(o)} ${o.id}, ${(-o.lat).toFixed(1)}°S, ${d3.timeFormat('%-d %b')(now.dates[j])}: ${say(heat,now.vals.get(o.id)[heat][j])}`}});
   const move=svg.onpointermove,leave=svg.onpointerleave;svg.onpointermove=e=>{my=e.clientY-svg.getBoundingClientRect().top;move(e)};svg.onpointerleave=()=>{leave();pick(null)};
   const sc=$('sc');sc.onpointermove=e=>{const b=sc.getBoundingClientRect(),x=(e.clientX-b.left)/view.k+view.a[0],v=(e.clientY-b.top)/view.k+view.a[1];pick(sectors.find(s=>q.isPointInPath(s.edge,x,v))||null)};sc.onpointerleave=()=>pick(null)}
 // NOAA's relative Nino-3.4 index: red bars are warm (El Nino side), blue are cool (La Nina side)
