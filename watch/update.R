@@ -50,7 +50,34 @@ fetch <- function(key, day) { # NULL when NOAA has not published the day yet
 
 today <- as.Date(Sys.time(), tz = "UTC")
 year <- as.integer(format(today, "%Y")) - (format(today, "%m") < "09")
-season <- seq(as.Date(paste0(year, "-09-01")), today, by = "day")
+first_day <- function(y) as.Date(paste0(y, "-09-01"))
+archive <- function(y) { # keep a finished season for the dashboard's season menu
+  # SST, anomaly and DHW in turn, each reef by reef as 16-bit day-to-day changes in hundredths,
+  # low bytes then high bytes; -32768 is no data
+  pack <- function(key) {
+    x <- round(100 * unname(as.matrix(read.csv(file.path(folder, paste0(key, ".csv")), check.names = FALSE)[-1])))
+    x[is.na(x)] <- -32768
+    d <- as.vector(t(x - cbind(0, x[, -ncol(x), drop = FALSE]))) %% 65536
+    as.raw(c(d %% 256, d %/% 256))
+  }
+  path <- file.path(folder, "history")
+  file <- gzfile(file.path(path, paste0(y, ".bin.gz")), "wb", compression = 9)
+  writeBin(unlist(lapply(names(products), pack)), file)
+  close(file)
+  index <- file.path(path, "index.json")
+  entry <- sprintf('{"start": "%s", "days": %d}', first_day(y), as.integer(first_day(y + 1) - first_day(y)))
+  old <- grep("start", sub(",$", "", readLines(index)), value = TRUE)
+  rows <- c(old[!grepl(first_day(y), old, fixed = TRUE)], entry)
+  writeLines(c("[", paste0(rows, c(rep(",", length(rows) - 1), "")), "]"), index)
+}
+held <- lapply(names(products), function(key) as.Date(names(read.csv(file.path(folder, paste0(key, ".csv")), check.names = FALSE, nrows = 1))[-1]))
+held_year <- as.integer(format(held[[1]][1], "%Y"))
+if (held_year < year) {
+  # Finish the old season first, then archive it and start the new one
+  done <- all(vapply(held, function(d) max(d) == first_day(held_year + 1) - 1, TRUE))
+  if (done) archive(held_year) else year <- held_year
+}
+season <- seq(first_day(year), min(today, first_day(year + 1) - 1), by = "day")
 load <- function(key) {
   f <- file.path(folder, paste0(key, ".csv"))
   if (!file.exists(f)) return(data.frame(ID = ids))

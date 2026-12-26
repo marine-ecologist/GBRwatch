@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GBR bleaching watch</title>
-<meta name="claude:search" content="Interactive map dashboard of coral heat stress on the Great Barrier Reef. Click any of 4,610 reefs for its sea surface temperature, anomaly, degree heating weeks and bleaching alert level. Buttons switch the map between the four, a second tab charts daily reef temperature for every year since 1985 and a third explains coral bleaching and charts El Niño since 1950, with a date slider, reef search and line charts. Dark ocean map with reefs coloured by heat. Also a coral bleaching tracker, reef heat map or DHW monitor.">
+<meta name="claude:search" content="Interactive map dashboard of coral heat stress on the Great Barrier Reef. Click any of 4,610 reefs for its sea surface temperature, anomaly, degree heating weeks and bleaching alert level. Buttons switch the map between the four, a second tab charts daily reef temperature for every year since 1985 and a third explains coral bleaching and charts El Niño since 1950, with a date slider, every past season since 1985, reef search and line charts. Dark ocean map with reefs coloured by heat. Also a coral bleaching tracker, reef heat map or DHW monitor.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#052431;--deep:#031a24;--field:#0b3445;--rule:#1f4c5e;--ink:#eef8f8;--soft:#a9c5cc;--hot:#ff8468;--line:#8fd6e0}
@@ -32,6 +32,7 @@ input::placeholder{color:var(--soft)}
 .seg{display:flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
 .seg button{border:0;background:none;min-height:42px;padding:0 14px;color:var(--soft)}
 .seg [aria-pressed=true]{background:var(--ink);color:var(--deep);font-weight:600}
+.season{display:flex;align-items:center;gap:10px;color:var(--soft)}.season select{height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:0 10px;font:inherit}
 .two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
 .map{position:relative;height:clamp(440px,74vh,780px);background:var(--deep);border-radius:10px;overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
@@ -53,11 +54,11 @@ svg{display:block;width:100%;overflow:visible}svg text{font-size:13px;fill:var(-
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--deep);border-radius:6px;padding:4px 8px;font-size:13px;width:max-content;max-width:min(300px,90%);z-index:3}
 #years{background:var(--deep);padding-block:24px 36px}#yfig{margin:14px 0 8px}#yplot{touch-action:pan-y}#yplot text{font-size:14px}
 .ykey{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--soft)}.ykey i{display:inline-block;width:24px;height:3px;vertical-align:middle;margin-right:7px}
-#about{background:var(--field);padding-block:28px 40px}#about h2{margin:32px 0 8px}#about h2:first-child{margin-top:0}#about p{color:var(--ink);font-size:17px}#about p+p{margin-top:12px}#efig{max-width:760px;margin:20px 0}#about #enote{font-size:14px;color:var(--soft);margin-top:8px}#about h3{font-size:17px;font-weight:600;margin:20px 0 4px}
+#about{background:var(--field);padding-block:28px 40px}#about h2{margin:32px 0 8px}#about h2:first-child{margin-top:0}#about p{color:var(--ink);font-size:17px}#about p+p{margin-top:12px}#efig{max-width:760px;margin:20px 0}#about #enote{font-size:14px;color:var(--soft);margin-top:8px}#about .box{background:var(--bg);border-radius:12px;padding:20px 24px;margin:28px 0 20px;max-width:760px}#about .box h2{margin-top:0}#about h3{font-size:17px;font-weight:600;margin:20px 0 4px}
 a{color:var(--line)}
 [hidden]{display:none!important}
 @media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.map{height:62vh;min-height:400px}}
-@media(max-width:600px){.seg{display:grid;grid-template-columns:1fr 1fr;width:100%}.tabs button{padding:0 12px}.key .grad,.key .ends{width:150px}.key i,.key span{width:24px}}
+@media(max-width:600px){.season{width:100%}.season select{flex:1}.seg{display:grid;grid-template-columns:1fr 1fr;width:100%}.tabs button{padding:0 12px}.key .grad,.key .ends{width:150px}.key i,.key span{width:24px}}
 </style>
 </head>
 <body>
@@ -76,6 +77,7 @@ a{color:var(--line)}
     <div class="seg" id="mode" role="group" aria-label="Colour reefs by">
       <button id="m-sst" aria-pressed="true">Temperature</button><button id="m-ssta" aria-pressed="false">Anomaly</button><button id="m-dhw" aria-pressed="false">Heat Stress</button><button id="m-baa" aria-pressed="false">Bleaching Alert</button>
     </div>
+    <label class="season" id="seasonbox" hidden>Season <select id="season"></select></label>
   </div>
   <div class="two">
     <div>
@@ -101,8 +103,10 @@ a{color:var(--line)}
 <section id="about" role="tabpanel" aria-labelledby="tab-about" hidden><div class="wrap">
   <h2>Why GBRwatch?</h2>
   <p>Coral bleaching and mass mortality on the GBR is largely unseen. If a tree falls in the woods and no one hears the sound, did the tree even fall at all?</p>
-  <h2>What causes coral bleaching on the GBR?</h2>
-  <p><strong>Climate change. Mass coral bleaching on the GBR is not natural, and it is not driven by El Niño. It is driven by human-caused warming of the ocean.</strong></p>
+  <div class="box">
+    <h2>What causes coral bleaching on the GBR?</h2>
+    <p><strong>Climate change. Mass coral bleaching on the GBR is not natural, and it is not driven by El Niño. It is driven by human-caused warming of the ocean.</strong></p>
+  </div>
   <h3>What bleaching is</h3>
   <p>Corals live in partnership with microscopic algae inside their tissue, which <a href="https://aims.gov.au/node/4282">supply more than 90% of their food</a>. When the water stays too hot, corals expel the algae. Their tissue turns transparent and the white skeleton shows through.</p>
   <p>A bleached coral is still alive, but it is starving. It can recover if the water cools soon enough, and it may die if the heat is extreme or lasts. Reefs usually need <a href="https://www2.gbrmpa.gov.au/sites/default/files/2024-02/Reef%20Authority-Factsheet-coral-bleaching.pdf">10 to 15 years with little disturbance</a> to re-establish.</p>
@@ -117,7 +121,7 @@ a{color:var(--line)}
   <p>Temperature is NOAA Coral Reef Watch CoralTemp v3.1, a night-time sea surface temperature at 5 km, and the SST anomaly and DHW are the matching v3.1 products. Anomaly is the difference from the long-term average for that day of the year. Each reef's value is the area-weighted mean of the 5 km cells it overlaps. Many small reefs share a cell, so neighbours can show the same value.</p>
   <p>The usual summer peak is a reef's long-term average temperature in its hottest month, which NOAA calls the maximum monthly mean. The bleaching threshold is 1 °C above it, and heat stress builds into DHW once the water reaches it. Coral Reef Watch links 4 °C-weeks with a risk of reef-wide bleaching and 8 °C-weeks with a risk of reef-wide bleaching and death of heat-sensitive corals. These are satellite estimates of risk, not observed bleaching.</p>
   <p>The bleaching alert area combines how far the water is above the usual summer peak with DHW, using Coral Reef Watch's levels, applied to each reef's average, and shows the highest level of the last 7 days. Watch means above the usual summer peak by less than 1 °C. The other levels need the water to be at least 1 °C above it: Warning below 4 °C-weeks, then Alert 1 from 4, Alert 2 from 8, Alert 3 from 12, Alert 4 from 16 and Alert 5 from 20.</p>
-  <p>Reef outlines: Great Barrier Reef and Torres Strait features from eAtlas (AIMS and the Great Barrier Reef Marine Park Authority), merged to one shape per reef ID. They include islands, rocks and banks as well as reefs. Coastline: Great Barrier Reef Marine Park Authority and Natural Earth. Yearly plots run from 1985 to now. Temperature and anomaly are means of every day. DHW and alert level are the highest of the year. El Niño index: NOAA Climate Prediction Center.</p>
+  <p>Reef outlines: Great Barrier Reef and Torres Strait features from eAtlas (AIMS and the Great Barrier Reef Marine Park Authority), merged to one shape per reef ID. They include islands, rocks and banks as well as reefs. Coastline: Great Barrier Reef Marine Park Authority and Natural Earth. Yearly plots run from 1985 to now. Temperature and anomaly are means of every day. DHW and alert level are the highest of the year. Past seasons run from 1 September to 31 August and start on 25 March 1985, the first day of NOAA's DHW record. Choosing one opens the day when average DHW across the reefs was highest. El Niño index: NOAA Climate Prediction Center.</p>
   <h2>Contact</h2>
   <p>Jez Roff, <a href="mailto:cyanobacteria@gmail.com">cyanobacteria@gmail.com</a></p>
 </div></section>
@@ -131,7 +135,7 @@ const parse=d3.timeParse('%Y-%m-%d'), long=d3.timeFormat('%-d %B %Y'), short=d3.
 const C={bg:css('--bg'),deep:css('--deep'),land:'#1b4250',soft:css('--soft'),ink:css('--ink'),rule:css('--rule'),hot:css('--hot'),line:css('--line')};
 const NA='#5b6f76', KX=Math.cos(17.5*Math.PI/180);
 const TABS=['map','sst','about'], MODES=['sst','ssta','dhw','baa'], FILES=MODES; // 'hs' (HotSpot) is hidden for now: add it here, its button and its fill() line to bring it back;
-let R=[],land=[],dates=[],T=0,sel=null,tab='map',mode='sst',daily=[],enso=[],week=null,years=[],yearDays=0,timer=null,byId=new Map();
+let R=[],land=[],dates=[],T=0,sel=null,tab='map',mode='sst',daily=[],now=null,past=null,enso=[],week=null,years=[],yearDays=0,timer=null,byId=new Map();
 
 // ---- colour ----
 // RdBu with red as hot, trimmed so its darkest ends still show on the dark map
@@ -213,7 +217,7 @@ function bars(f,xs,a,w){a.forEach((v,i)=>{if(v!=null){const y=Math.min(f.y(v),f.
 function series(){const k=metric(),a=sel[k],id='ts',pts=dates.map((d,i)=>[d,a[i]]),ok=a.filter(v=>v!=null);
   const dom=[dates[0],dates.at(-1)],top=Math.max(4,d3.max(ok)||0),yd={hs:()=>[0,Math.max(2,(d3.max(ok)??0)+.2)],baa:()=>[0,top+.3],dhw:()=>[0,Math.max(5,d3.max(ok)*1.1||5)],ssta:()=>[Math.min(-1,(d3.min(ok)??0)-.2),Math.max(2,(d3.max(ok)??0)+.2)],
     sst:()=>[Math.floor(d3.min([...ok,sel.mmm??99])-.3),Math.ceil(d3.max([...ok,(sel.mmm??0)+1])+.3)]}[k]();
-  $('cap1').textContent={sst:'Daily temperature since 1 September, °C',ssta:'Daily SST anomaly since 1 September, °C',hs:'Daily HotSpot since 1 September, °C',dhw:'DHW since 1 September, °C-weeks',baa:'Bleaching alert area since 1 September'}[k];
+  $('cap1').textContent={sst:'Daily temperature',ssta:'Daily SST anomaly',hs:'Daily HotSpot',dhw:'DHW',baa:'Bleaching alert area'}[k]+(past?', '+d3.timeFormat('%B %Y')(dates[0])+' to '+d3.timeFormat('%B %Y')(dates.at(-1)):' since 1 September')+(k==='baa'?'':k==='dhw'?', °C-weeks':', °C');
   const f=frame(id,dom,yd,months([d3.timeDay.offset(dom[0],1),dom[1]]),...(k==='baa'?levels(top):[]));
   if(k==='baa')bars(f,dates,a,(f.w-f.m.l-f.m.r)/dates.length+.6);
   if(k==='hs')ref(f,1,'Heat stress builds from 1 °C',C.hot);else if(k==='dhw'){ref(f,4,'Bleaching risk 4 °C-weeks',C.hot);ref(f,8,'Risk of coral death 8 °C-weeks',C.hot)}
@@ -296,7 +300,8 @@ function head(){if(tab==='sst'){yearHead();return}const ok=R.filter(r=>r.dhw[T]!
     $('lede').textContent=`In the 7 days to ${long(dates[T])}, ${num(c(2))} more reefs reached Warning and ${num(c(1))} reached Watch.`}
   else{$('title').textContent=hot?`${num(hot)} of ${num(n)} reefs are hot enough to build heat stress`:'No reef is hot enough to build heat stress';
     $('lede').textContent=`On ${long(dates[T])} reefs averaged ${f1(d3.mean(ok,r=>r.sst[T]))} °C, and ${hot?num(hot)+' were':'none was'} at least 1 °C above their usual summer peak. Click a reef for its temperature.`}}
-function time(t){T=t;$('day').value=t;$('day').setAttribute('aria-valuetext',long(dates[t]));$('date').textContent=short(dates[t]);head();panel();redraw()}
+function time(t){T=t;$('day').value=t;$('day').setAttribute('aria-valuetext',long(dates[t]));$('date').textContent=short(dates[t]);head();
+  if(past)$('title').textContent=$('title').textContent.replace(/\b(are|is|have|has)\b/g,w=>({are:'were',is:'was',have:'had',has:'had'})[w]);panel();redraw()}
 function show(){tab=TABS.find(k=>location.hash==='#'+k)||'map';for(const k of TABS){$('tab-'+k).setAttribute('aria-selected',k===tab);$('tab-'+k).tabIndex=k===tab?0:-1}
   $('view').hidden=tab!=='map';$('years').hidden=tab!=='sst';$('about').hidden=tab!=='about';stop();$('lede').hidden=tab==='about';if(tab==='about'){$('title').textContent='About GBRwatch';ensoChart();return}if(!R.length)return;if(tab==='sst'){yearHead();yearChart()}else{size();key();time(T)}}
 const go=k=>{location.hash=k;$('tab-'+k).focus()};
@@ -307,6 +312,26 @@ for(const k of MODES)$('m-'+k).onclick=()=>{mode=k;for(const m of MODES)$('m-'+m
 const stop=()=>{clearInterval(timer);timer=null;$('play').textContent='Play'};
 $('day').oninput=e=>{stop();time(+e.target.value)};
 $('play').onclick=()=>{if(timer){stop();time(T);return}if(T>=dates.length-1)T=0;$('play').textContent='Pause';timer=setInterval(()=>{if(T>=dates.length-1){stop();time(T)}else time(T+1)},110)};
+// ---- seasons ----
+// daily values of one season for a reef, with the HotSpot and 7-day alert level worked out from them
+function season(r,sst,ssta,dhw){const hs=sst.map(v=>v==null||r.mmm==null?null:Math.max(0,+(v-r.mmm).toFixed(2))),one=hs.map((v,i)=>alertOf(v,dhw[i]));
+  return{sst,ssta,dhw,hs,baa:one.map((v,i)=>{if(v==null)return null;for(let j=Math.max(0,i-6);j<i;j++)if(one[j]>v)v=one[j];return v})}}
+// a past season is one gzip file: SST, anomaly and DHW in turn, each reef by reef as 16-bit day-to-day changes in hundredths, low bytes then high bytes
+async function unpack(h){const res=await fetch(`data/history/${h.y}.bin.gz`);if(!res.ok)throw Error(res.status);
+  const b=new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),n=now.order.length,m=h.days,size=n*m;
+  if(b.length!==size*6)throw Error('unexpected size');
+  const read=(k,i)=>{const a=new Array(m),o=k*size*2+i*m;let v=0;for(let t=0;t<m;t++){v=(v+b[o+t]+256*b[o+size+t])<<16>>16;a[t]=v===-32768?null:v/100}return a};
+  return{dates:d3.range(m).map(i=>d3.timeDay.offset(parse(h.start),i)),rows:new Map(now.order.map((id,i)=>[id,i])),read}}
+function use(ds,set,at){dates=ds;for(const r of R)Object.assign(r,set(r));gm=dates.map((d,t)=>d3.mean(R,r=>r.dhw[t]));$('day').max=dates.length-1;time(at())}
+let asked=0;
+async function pickSeason(h){const mine=++asked;stop();
+  if(!h){past=null;use(now.dates,r=>now.vals.get(r.id),()=>now.dates.length-1);return}
+  $('date').textContent='Loading';
+  try{const u=await unpack(h);if(mine!==asked)return;past=h;
+    use(u.dates,r=>season(r,...[0,1,2].map(k=>u.read(k,u.rows.get(r.id)))),()=>d3.maxIndex(gm)); // open on the day of the most heat stress
+  }catch(e){if(mine!==asked)return;$('season').value=past?past.y:'';time(T);$('lede').textContent='That season did not load. Choose it again to retry. ('+e.message+')'}}
+const seasonName=y=>y===1984?'March to August 1985':`${y}–${String(y+1).slice(2)}`;
+$('season').onchange=e=>pickSeason(now.history.find(h=>String(h.y)===e.target.value));
 let cur=-1,found=[];const hide=()=>{$('hits').hidden=true;cur=-1};
 function hits(){const q=$('q').value.trim().toLowerCase();if(q.length<2){hide();return}found=R.filter(r=>(label(r)+' '+r.id).toLowerCase().includes(q)).sort((a,b)=>!label(a).toLowerCase().startsWith(q)-!label(b).toLowerCase().startsWith(q)||b.km2-a.km2).slice(0,7);
   $('hits').hidden=false;$('hits').replaceChildren(...(found.length?found.map((r,i)=>{const b=document.createElement('button'),s=document.createElement('small');b.textContent=label(r);s.textContent=r.id;b.append(s);if(i===cur)b.className='on';b.onclick=()=>take(r);return b}):[Object.assign(document.createElement('p'),{textContent:'No reef matches',style:'padding:10px 12px'})]))}
@@ -317,16 +342,18 @@ addEventListener('pointerdown',e=>{if(!e.target.closest('.find'))hide()});
 
 // ---- load ----
 const get=async(f,k)=>{const r=await fetch('data/'+f,{cache:'no-cache'});if(!r.ok)throw Error(f+' '+r.status);return k?r.json():d3.csvParseRows(await r.text())};
-Promise.all([get('reefs.json',1),get('land.json',1),get('sst.csv'),get('ssta.csv'),get('dhw.csv'),Promise.all(FILES.map(k=>get('annual_'+k+'.csv'))),get('gbr_sst.csv'),get('enso.csv'),get('enso_week.csv'),get('annual_days.csv')]).then(([g,l,s,m,h,a,p,en,wk,yd])=>{yearDays=+yd.at(-1)[1];
+Promise.all([get('reefs.json',1),get('land.json',1),get('sst.csv'),get('ssta.csv'),get('dhw.csv'),Promise.all(FILES.map(k=>get('annual_'+k+'.csv'))),get('gbr_sst.csv'),get('enso.csv'),get('enso_week.csv'),get('annual_days.csv'),get('history/index.json',1).catch(()=>[])]).then(([g,l,s,m,h,a,p,en,wk,yd,hist])=>{yearDays=+yd.at(-1)[1];
   enso=en.slice(1).map(r=>({d:parse(r[0]+'-15'),v:+r[1]}));week={d:parse(wk[1][0]),v:+wk[1][1]};
   if(s[0].join()!==h[0].join()||s[0].join()!==m[0].join())throw Error('The daily files cover different dates');
   dates=s[0].slice(1).map(parse);land=l.map(x=>path([x]));years=a[0][0].slice(1).map(Number);if(a.some(x=>x[0].join()!==a[0][0].join()))throw Error('The yearly files cover different years');
   daily=p.slice(1).map(r=>[parse(r[0]),+r[1]]);
   const n=v=>v===''||v==='NA'||v==null?null:+v,S=new Map(s.map(r=>[r[0],r])),M=new Map(m.map(r=>[r[0],r])),D=new Map(h.map(r=>[r[0],r])),A=a.map(x=>new Map(x.map(r=>[r[0],r])));
-  R=g.map(r=>{const mmm=typeof r.mmm==='number'?r.mmm:null,yearly=Object.fromEntries(FILES.map((k,i)=>[k,A[i].get(r.id).slice(1).map(n)])),an=yearly.dhw,sst=S.get(r.id).slice(1).map(n),dhw=D.get(r.id).slice(1).map(n),spot=v=>v==null||mmm==null?null:Math.max(0,+(v-mmm).toFixed(2)),hs=sst.map(spot),one=hs.map((v,i)=>alertOf(v,dhw[i])),baa=one.map((v,i)=>v==null?null:d3.max(one.slice(Math.max(0,i-6),i+1))),[x,y]=px(r.lon,r.lat),b=[1e9,1e9,-1e9,-1e9];for(const q of r.g)for(let i=0;i<q.length;i+=2){const c=px(q[i]/1e4,q[i+1]/1e4);b[0]=Math.min(b[0],c[0]);b[1]=Math.min(b[1],c[1]);b[2]=Math.max(b[2],c[0]);b[3]=Math.max(b[3],c[1])}
-    const i=d3.maxIndex(an);return{...r,mmm,x,y,b,p:path(r.g),sst,ssta:M.get(r.id).slice(1).map(n),dhw,hs,baa,yearly,rec:i<0?null:an[i],recY:i<0?null:years[i]}});
+  R=g.map(r=>{const mmm=typeof r.mmm==='number'?r.mmm:null,yearly=Object.fromEntries(FILES.map((k,i)=>[k,A[i].get(r.id).slice(1).map(n)])),an=yearly.dhw,[x,y]=px(r.lon,r.lat),b=[1e9,1e9,-1e9,-1e9];for(const q of r.g)for(let i=0;i<q.length;i+=2){const c=px(q[i]/1e4,q[i+1]/1e4);b[0]=Math.min(b[0],c[0]);b[1]=Math.min(b[1],c[1]);b[2]=Math.max(b[2],c[0]);b[3]=Math.max(b[3],c[1])}
+    const i=d3.maxIndex(an);return{...r,mmm,x,y,b,p:path(r.g),...season({mmm},...[S,M,D].map(k=>k.get(r.id).slice(1).map(n))),yearly,rec:i<0?null:an[i],recY:i<0?null:years[i]}});
   gm=dates.map((d,t)=>d3.mean(R,r=>r.dhw[t]));
   const all=R.flatMap(r=>r.sst.filter((v,i)=>v!=null&&i%7===0)).sort(d3.ascending),lo=Math.floor(d3.quantileSorted(all,.02)),hi=Math.max(31,Math.ceil(d3.quantileSorted(all,.995)));sstCol.domain([lo,hi]);
+  now={dates,order:s.slice(1).map(r=>r[0]),vals:new Map(R.map(({id,sst,ssta,dhw,hs,baa})=>[id,{sst,ssta,dhw,hs,baa}])),history:hist.map(h=>({...h,y:+h.start.slice(0,4)-(h.start.slice(5,7)<'09')})).filter(h=>h.start!==s[0][1])};
+  if(now.history.length&&'DecompressionStream'in window){const y=+s[0][1].slice(0,4);$('season').replaceChildren(new Option(seasonName(y)+' (now)',''),...now.history.toReversed().map(h=>new Option(seasonName(h.y),h.y)));$('seasonbox').hidden=false}
   T=dates.length-1;$('day').max=T;sel=d3.greatest(R,r=>r.dhw[T]);
   new ResizeObserver(size).observe($('map'));let w0=0;new ResizeObserver(()=>{const w=innerWidth;if(w!==w0){w0=w;if(tab==='map')panel();if(tab==='sst')yearChart();if(tab==='about')ensoChart()}}).observe(document.body);
   document.fonts?.ready.then(redraw);size();show()
