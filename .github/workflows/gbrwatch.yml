@@ -1,7 +1,7 @@
 name: GBR bleaching watch
 on:
   schedule:
-    - cron: '7 22 * * *'
+    - cron: '23 */3 * * *' # every 3 hours: NOAA's posting time varies, and a run with nothing new changes nothing
   workflow_dispatch:
 permissions:
   contents: write
