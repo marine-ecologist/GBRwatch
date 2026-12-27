@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Interactive map dashboard of coral heat stress on the Great Barrier Reef. Click any of 4,610 reefs for its sea surface temperature, anomaly, degree heating weeks and bleaching alert level. Buttons switch the map between the four, a 2026 event tab shows this season's daily values for every reef in 10 regions as a heatmap, a Past events tab charts daily reef temperature and yearly highest heat stress since 1985 and an About tab explains coral bleaching, charts El Niño since 1950 and shows underwater, drone and before-and-after photographs of the 2024 bleaching, with a date slider, every past season since 1985, reef search and line charts. Dark ocean map with reefs coloured by heat. Also a coral bleaching tracker, reef heat map or DHW monitor.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#052431;--deep:#031a24;--field:#0b3445;--rule:#1f4c5e;--ink:#eef8f8;--soft:#a9c5cc;--hot:#ff8468;--line:#8fd6e0}
+:root{color-scheme:dark;--bg:#15191e;--deep:#0e1115;--field:#1e242b;--rule:#3a444f;--ink:#f3f5f7;--soft:#aeb8c2;--hot:#ff8468;--line:#7cc7e8}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1280px;margin:auto;padding-inline:max(16px,3vw)}
@@ -32,7 +32,7 @@ input::placeholder{color:var(--soft)}
 #hits button:hover,#hits .on{background:var(--rule)}#hits small{color:var(--soft)}
 .seg{display:flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
 .seg button{border:0;background:none;min-height:42px;padding:0 14px;color:var(--soft)}
-.seg [aria-pressed=true]{background:var(--ink);color:var(--deep);font-weight:600}
+.seg [aria-pressed=true]{background:var(--line);color:var(--deep);font-weight:600}
 .season{display:flex;align-items:center;gap:10px;color:var(--soft)}.season select{height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:0 10px;font:inherit}
 .two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
 .map{position:relative;height:clamp(440px,74vh,780px);background:var(--deep);border-radius:10px;overflow:hidden}
@@ -41,7 +41,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .zoom button{width:44px;height:44px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);font-size:20px}
 .pop{position:absolute;pointer-events:none;background:var(--ink);color:var(--deep);border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.35;max-width:230px;box-shadow:0 4px 18px #0008}
 .pop b{display:block;font-size:26px;line-height:1.1}
-.key{position:absolute;left:12px;bottom:12px;background:#031a24d9;border-radius:8px;padding:8px 10px;font-size:13px}
+.key{position:absolute;left:12px;bottom:12px;background:#0e1115d9;border-radius:8px;padding:8px 10px;font-size:13px}
 .key{white-space:pre-line}.key div{display:flex;margin-top:4px}.key i{width:30px;height:10px;display:block}.key span{width:30px;font-size:13px;color:var(--soft)}
 #rname{font-size:20px}#rname small{font-size:14px;font-weight:400;color:var(--soft)}#rsub{font-size:18px}.key .levels{display:grid;gap:3px}.key .levels span{width:auto;display:flex;align-items:center;gap:6px}.key .levels i{width:14px;height:14px;border-radius:3px}.key .grad{width:210px;height:10px;border-radius:2px}.key .ends{justify-content:space-between;width:210px}.key .ends span{width:auto}
 .time{display:flex;align-items:center;gap:14px;margin-top:12px}
@@ -56,7 +56,7 @@ svg{display:block;width:100%;overflow:visible}svg text{font-size:13px;fill:var(-
 #present{background:var(--field);padding-block:24px 36px}#years{background:var(--deep);padding-block:24px 36px}#yfig{margin:14px 0 8px}figure svg{touch-action:pan-y}#yplot text,#dplot text{font-size:14px}.pick{display:flex;margin-bottom:22px}#dfig{margin:14px 0 0}
 .ykey{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--soft)}.ykey i{display:inline-block;width:24px;height:3px;vertical-align:middle;margin-right:7px}
 #stage{position:relative;height:min(68vh,720px);min-height:380px}#photo{height:100%;display:flex;gap:6px;justify-content:center}#photo img{min-width:0;max-width:100%;height:100%;object-fit:contain}#photo.pair img{flex:1}#photo.pair img:first-child{object-position:right}#photo.pair img:last-child{object-position:left}
-.nav{position:absolute;top:50%;translate:0 -50%;width:48px;height:48px;border-radius:50%;border:1px solid #ffffff59;background:#031a24b3;color:#fff;font-size:28px;line-height:1;padding:0 0 4px}#prev{left:12px}#next{right:12px}
+.nav{position:absolute;top:50%;translate:0 -50%;width:48px;height:48px;border-radius:50%;border:1px solid #ffffff59;background:#0e1115b3;color:#fff;font-size:28px;line-height:1;padding:0 0 4px}#prev{left:12px}#next{right:12px}
 #about #iname{margin:12px auto;max-width:none;text-align:center;font-size:15px}#strip{display:flex;gap:8px;overflow-x:auto;padding:4px;justify-content:safe center}#strip button{flex:none;padding:0;border:0;border-radius:6px;overflow:hidden;opacity:.55;background:none;line-height:0}#strip img{width:88px;height:66px}#strip [aria-current=true]{opacity:1;outline:2px solid #fff;outline-offset:1px}
 #about{background:var(--field);padding-block:28px 40px}#about h2{margin:32px 0 8px}#about h2:first-child{margin-top:0}#about p{color:var(--ink);font-size:17px}#about p+p{margin-top:12px}#efig{max-width:760px;margin:20px 0 0}#about #enote{font-size:14px;color:var(--soft);margin-top:8px}#about .box{background:var(--bg);border-radius:12px;padding:20px 24px;margin-bottom:20px;max-width:820px}#about .box h2{margin:0 -24px 14px;padding:0 24px 12px;max-width:none;border-bottom:1px solid var(--rule)}#about .methods p{font-size:14px}#about sup{font-size:13px;line-height:0;margin-left:1px}#about sup a{text-decoration:none;padding:8px 3px 8px 0}.refs{margin:8px 0 0;padding-left:22px;font-size:15px}.refs li{margin-bottom:8px;overflow-wrap:anywhere}.refs li:focus{outline:2px solid var(--line);outline-offset:4px}
 a{color:var(--line)}
@@ -175,7 +175,7 @@ const $=id=>document.getElementById(id), css=v=>getComputedStyle(document.docume
 const f1=d3.format('.1f'), f2=d3.format('.2f'), num=d3.format(',');
 const sgn=v=>(Math.abs(v)<.05?'0.0':(v>0?'+':'−')+f1(Math.abs(v)));
 const parse=d3.timeParse('%Y-%m-%d'), long=d3.timeFormat('%-d %B %Y'), short=d3.timeFormat('%-d %b %Y');
-const C={bg:css('--bg'),deep:css('--deep'),land:'#1b4250',soft:css('--soft'),ink:css('--ink'),rule:css('--rule'),hot:css('--hot'),line:css('--line')};
+const C={bg:css('--bg'),deep:css('--deep'),land:'#333c46',soft:css('--soft'),ink:css('--ink'),rule:css('--rule'),hot:css('--hot'),line:css('--line')};
 const NA='#5b6f76', KX=Math.cos(17.5*Math.PI/180);
 const TABS=['present','sst','map','about'], MODES=['sst','ssta','dhw','baa'], FILES=MODES; // 'hs' (HotSpot) is hidden for now: add it here, its button and its fill() line to bring it back;
 let R=[],land=[],dates=[],T=0,sel=null,tab='present',mode='dhw',daily=[],now=null,past=null,enso=[],week=null,years=[],yearDays=0,timer=null,byId=new Map();
