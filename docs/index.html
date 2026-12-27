@@ -17,6 +17,7 @@ header{padding-block:28px 0;box-sizing:border-box;display:flex;flex-direction:co
 h1{font-size:clamp(28px,4vw,44px);line-height:1.08;margin:0 0 8px;font-weight:700;max-width:24ch;text-wrap:balance}
 h2{font-size:22px;line-height:1.2;margin:0 0 4px;font-weight:600}
 p{margin:0;color:var(--soft);max-width:70ch}
+#lede{white-space:pre-line}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
@@ -353,7 +354,7 @@ function photo(i){const n=PHOTOS.length;shot=(i+n)%n;const [f,name,alt]=PHOTOS[s
   const next=PHOTOS[(shot+1)%n][0];for(const f of two(next)?[next+'-1',next+'-2']:[next])img(f,'')} // fetch the next one early
 const TOPICS=['text','photos','methods'];
 function about(){for(const k of TOPICS){$('i-'+k).setAttribute('aria-pressed',k===topic);$(k).hidden=k!==topic}
-  if(topic==='text'){$('title').textContent='About GBRwatch';$('lede').textContent='If a tree falls in a forest and no one is around to hear it, does it make a sound?';ensoChart();return}
+  if(topic==='text'){$('title').textContent='About GBRwatch';$('lede').textContent='If a tree falls in a forest and no one is around to hear it, does it make a sound?\nTracking the impact of the 2026/2027 super El Niño on Great Barrier Reef sea surface temperatures';ensoChart();return}
   if(topic==='methods'){$('title').textContent='Methods';$('lede').textContent='Where the data come from and how each value is worked out.';return}
   $('title').textContent='2024 event - Lizard / Eyrie Reef';$('lede').textContent='Bleached corals in the northern Great Barrier Reef, photographed underwater and by drone, with pairs from before and during the bleaching.';
   if(!$('strip').children.length)$('strip').replaceChildren(...PHOTOS.map(([f],i)=>{const b=document.createElement('button'),e=new Image();e.src=`images/${f}-t.webp`;e.alt='';b.setAttribute('aria-label','Photograph '+(i+1));b.append(e);b.onclick=()=>photo(i);return b}));photo(shot)}
